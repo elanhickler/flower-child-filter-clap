@@ -6,6 +6,8 @@ Soundemote's Flower Child filter family, revived as a CLAP-first stereo effect.
 CLAP is the native plugin; VST3, AUv2 (macOS), and standalone use clap-wrapper,
 following Sabrina Reverb's SideQuest/JUCE structure.
 
+![Restored Flower Child interface](docs/interface-preview.png)
+
 ## Filter bank
 
 27 choices: Flower Child Clean/Dirty/Hard/Downsampled; Human BP6/LP6/LP12;

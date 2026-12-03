@@ -18,21 +18,27 @@ int main(int argc, char **argv)
                      [](const clap_host_t *) {},
                      [](const clap_host_t *) {}};
     auto engine = std::make_unique<soundemote::fmd::Engine>();
-    engine->clapHost=&host;
+    engine->clapHost = &host;
     engine->setSampleRate(48000);
     auto editor = std::make_unique<soundemote::fmd::ui::PluginEditor>(engine->audioToUi,
                                                                       engine->mainToAudio, &host);
     editor->zoomFactor = 1;
     editor->setSize(640, 384);
-    clap_output_events_t events{nullptr,[](const clap_output_events_t*,const clap_event_header_t*){return true;}};
-    for(int i=0;i<4096;++i){
-        float sample=.3f*std::sin((float)i*juce::MathConstants<float>::twoPi*440.f/48000.f);
-        const float* input[]{&sample,&sample};engine->process(&events,input,2,1);
+    clap_output_events_t events{
+        nullptr, [](const clap_output_events_t *, const clap_event_header_t *) { return true; }};
+    for (int i = 0; i < 4096; ++i)
+    {
+        float sample =
+            .3f * std::sin((float)i * juce::MathConstants<float>::twoPi * 440.f / 48000.f);
+        const float *input[]{&sample, &sample};
+        engine->process(&events, input, 2, 1);
     }
     editor->idle();
-    bool sawSignal=false;
-    for(auto sample:editor->mainPanel->face->scope)sawSignal|=std::abs(sample)>1e-5f;
-    if(!sawSignal)return 6;
+    bool sawSignal = false;
+    for (auto sample : editor->mainPanel->face->scope)
+        sawSignal |= std::abs(sample) > 1e-5f;
+    if (!sawSignal)
+        return 6;
     int size = 0;
     if (!FmdArtwork::getNamedResource("EnvelopeSweep_json", size) || size == 0)
         return 2;

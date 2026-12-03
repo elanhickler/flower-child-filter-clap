@@ -334,17 +334,9 @@ void FmdFace::paint(juce::Graphics &g)
     g.drawText("DESTRUCTION", 490, 43, 142, 15, juce::Justification::centred);
     g.drawText("CHAOS", 171, 76, 72, 24, juce::Justification::centred);
     // The old smoothing/oversampling slots are not exposed as dummy controls.
-    juce::Path shield;
-    shield.startNewSubPath(237, 253);
-    shield.lineTo(403, 253);
-    shield.lineTo(403, 300);
-    shield.lineTo(347, 328);
-    shield.lineTo(293, 328);
-    shield.lineTo(237, 300);
-    shield.closeSubPath();
     g.setGradientFill(juce::ColourGradient(juce::Colour(0xff302739), 320, 253,
-                                           juce::Colour(0xff1b1624), 320, 328, false));
-    g.fillPath(shield);
+                                           juce::Colour(0xff1b1624), 320, 335, false));
+    g.fillRoundedRectangle(235, 253, 170, 82, 9);
     g.setColour(juce::Colour(0xffbfb7cc));
     g.setFont(juce::Font(teko).withHeight(15));
     g.drawText("FLOWER CHILD SERIES", 242, 276, 156, 20, juce::Justification::centred);
