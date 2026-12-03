@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace soundemote::fmd
+namespace soundemote::flower_child
 {
 // Trigger extracted from the RAPT rsScopeScreenScanner used by Flower Child:
 // BP_6_6 at 20 Hz, upward zero crossings, and a minimum crossing separation.
@@ -92,4 +92,4 @@ class WaveformCapture
         }
     }
 };
-} // namespace soundemote::fmd
+} // namespace soundemote::flower_child

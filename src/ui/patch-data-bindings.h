@@ -1,10 +1,10 @@
 /*
- * Filters of Mass Destruction â€” Soundemote
+ * Flower Child Filter â€” Soundemote
  * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_FMD_UI_PATCH_DATA_BINDINGS_H
-#define SOUNDEMOTE_FMD_UI_PATCH_DATA_BINDINGS_H
+#ifndef SOUNDEMOTE_FLOWER_CHILD_UI_PATCH_DATA_BINDINGS_H
+#define SOUNDEMOTE_FLOWER_CHILD_UI_PATCH_DATA_BINDINGS_H
 
 #include <cstdint>
 #include "sst/jucegui/data/Continuous.h"
@@ -17,7 +17,7 @@
 
 #include "plugin-editor.h"
 
-namespace soundemote::fmd::ui
+namespace soundemote::flower_child::ui
 {
 struct PatchContinuous : jdat::Continuous
 {
@@ -267,5 +267,5 @@ void createRescaledComponent(PluginEditor &e, P &panel, const Param &parm, std::
     e.componentByID[id] = juce::Component::SafePointer<juce::Component>(cm.get());
 }
 
-} // namespace soundemote::fmd::ui
+} // namespace soundemote::flower_child::ui
 #endif // PATCH_CONTINUOUS_H

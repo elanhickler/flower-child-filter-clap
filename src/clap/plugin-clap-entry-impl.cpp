@@ -1,5 +1,5 @@
 /*
- * Filters of Mass Destruction â€” Soundemote
+ * Flower Child Filter â€” Soundemote
  * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
@@ -16,7 +16,7 @@
 #include <string.h>
 #include <clap/clap.h>
 
-namespace soundemote::fmd
+namespace soundemote::flower_child
 {
 
 extern const clap_plugin *makePlugin(const clap_host *, bool);
@@ -31,14 +31,14 @@ const clap_plugin_descriptor *getDescriptor()
 
     static clap_plugin_descriptor desc = {
         CLAP_VERSION,
-        "org.soundemote.filters-of-mass-destruction",
+        "org.soundemote.flower-child-filter",
         PRODUCT_NAME,
         "Soundemote",
         "https://soundemote.com",
         "",
         "",
         PRODUCT_VERSION,
-        "Filters of Mass Destruction â€” chaotic Flower Child filter.",
+        "Flower Child Filter â€” chaotic Flower Child filter.",
         &features[0]};
     return &desc;
 }
@@ -78,7 +78,7 @@ static bool clap_get_auv2_info(const clap_plugin_factory_as_auv2 *factory, uint3
     if (index == 0)
     {
         strncpy(info->au_type, "aufx", 5); // audio effect
-        strncpy(info->au_subt, "FmDs", 5);
+        strncpy(info->au_subt, "FlCh", 5);
     }
 
     return true;
@@ -97,27 +97,27 @@ const void *get_factory(const char *factory_id)
 {
     if (strcmp(factory_id, CLAP_PLUGIN_FACTORY_ID) == 0)
     {
-        static const struct clap_plugin_factory fmd_clap_factory = {
+        static const struct clap_plugin_factory flower_child_clap_factory = {
             clap_get_plugin_count,
             clap_get_plugin_descriptor,
             clap_create_plugin,
         };
-        return &fmd_clap_factory;
+        return &flower_child_clap_factory;
     }
     if (strcmp(factory_id, CLAP_PLUGIN_FACTORY_INFO_AUV2) == 0)
     {
-        static const struct clap_plugin_factory_as_auv2 fmd_auv2_factory = {
+        static const struct clap_plugin_factory_as_auv2 flower_child_auv2_factory = {
             "SdMt",       // manu
             "Soundemote", // manu name
             clap_get_auv2_info};
-        return &fmd_auv2_factory;
+        return &flower_child_auv2_factory;
     }
     if (strcmp(factory_id, CLAP_PLUGIN_FACTORY_INFO_VST3) == 0)
     {
-        static const struct clap_plugin_factory_as_vst3 fmd_vst3_factory = {
+        static const struct clap_plugin_factory_as_vst3 flower_child_vst3_factory = {
             "Soundemote", "https://soundemote.com", "", clap_get_vst3_info};
 
-        return &fmd_vst3_factory;
+        return &flower_child_vst3_factory;
     }
 
     return nullptr;
@@ -125,10 +125,10 @@ const void *get_factory(const char *factory_id)
 bool clap_init(const char *p)
 {
     // sst::plugininfra::misc_platform::allocateConsole();
-    SQLOG("Initializing Filters of Mass Destruction "
+    SQLOG("Initializing Flower Child Filter "
           << sst::plugininfra::VersionInformation::project_version_and_hash << " / "
           << sst::plugininfra::VersionInformation::git_implied_display_version);
     return true;
 }
 void clap_deinit() {}
-} // namespace soundemote::fmd
+} // namespace soundemote::flower_child

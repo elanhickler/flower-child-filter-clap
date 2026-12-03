@@ -1,5 +1,5 @@
 /*
- * Filters of Mass Destruction â€” Soundemote
+ * Flower Child Filter â€” Soundemote
  * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
@@ -27,7 +27,7 @@
 
 #include <clapwrapper/vst3.h>
 
-namespace soundemote::fmd
+namespace soundemote::flower_child
 {
 
 extern const clap_plugin_descriptor *getDescriptor();
@@ -330,10 +330,10 @@ template <bool multiOut> struct FmdPlugin : public plugHelper_t, sst::clap_juce_
             if (tail->changed)
                 tail->changed(_host.host());
 
-        auto res = std::make_unique<soundemote::fmd::ui::PluginEditor>(
+        auto res = std::make_unique<soundemote::flower_child::ui::PluginEditor>(
             engine->audioToUi, engine->mainToAudio, _host.host(), engine->scopeToUi);
 
-        juce::Component::SafePointer<soundemote::fmd::ui::PluginEditor> safeEd(res.get());
+        juce::Component::SafePointer<soundemote::flower_child::ui::PluginEditor> safeEd(res.get());
         res->onZoomChanged = [this, safeEd](auto)
         {
             if (!safeEd)
@@ -399,19 +399,19 @@ const clap_plugin *makePlugin(const clap_host *h, bool multiOut)
 {
     if (multiOut)
     {
-        auto res = new soundemote::fmd::clapimpl::FmdPlugin<true>(h);
+        auto res = new soundemote::flower_child::clapimpl::FmdPlugin<true>(h);
         return res->clapPlugin();
     }
     else
     {
-        auto res = new soundemote::fmd::clapimpl::FmdPlugin<false>(h);
+        auto res = new soundemote::flower_child::clapimpl::FmdPlugin<false>(h);
         return res->clapPlugin();
     }
 }
-} // namespace soundemote::fmd
+} // namespace soundemote::flower_child
 
 namespace chlp = clap::helpers;
-namespace srclap = soundemote::fmd::clapimpl;
+namespace srclap = soundemote::flower_child::clapimpl;
 
 template class chlp::Plugin<srclap::misLevel, srclap::checkLevel>;
 template class chlp::HostProxy<srclap::misLevel, srclap::checkLevel>;

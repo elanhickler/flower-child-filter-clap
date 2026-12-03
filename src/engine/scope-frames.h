@@ -2,7 +2,7 @@
 #include <array>
 #include <atomic>
 
-namespace soundemote::fmd
+namespace soundemote::flower_child
 {
 // Product-local SPSC display channel. Audio never waits or overwrites a frame
 // being read. Full means drop this display frame, never an audio sample.
@@ -36,4 +36,4 @@ class ScopeFrames
     std::array<Frame, capacity> frames{};
     std::atomic<unsigned> readIndex{0}, writeIndex{0};
 };
-} // namespace soundemote::fmd
+} // namespace soundemote::flower_child

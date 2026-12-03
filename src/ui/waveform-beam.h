@@ -5,7 +5,7 @@
 #include <span>
 #include <vector>
 
-namespace soundemote::fmd::ui
+namespace soundemote::flower_child::ui
 {
 struct BeamVertex
 {
@@ -29,4 +29,4 @@ inline void buildWaveformBeam(std::span<const float> samples, float width, float
             vertices.push_back({x0, y(samples[i - 1]), x1, y(samples[i]), corner[0], corner[1]});
     }
 }
-} // namespace soundemote::fmd::ui
+} // namespace soundemote::flower_child::ui

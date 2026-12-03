@@ -6,7 +6,7 @@
 #include "superlove_filter.h"
 #include "resonator_filter.h"
 #include "chaotic_phase_locking_filter.h"
-namespace soundemote::fmd::dsp
+namespace soundemote::flower_child::dsp
 {
 class FilterBank
 {
@@ -66,4 +66,4 @@ class FilterBank
         return resonator.sample(in, freq, res, chaos, mode - 13, sr);
     }
 };
-} // namespace soundemote::fmd::dsp
+} // namespace soundemote::flower_child::dsp

@@ -1,18 +1,13 @@
 name: Build Plugin
 on:
-  push:
-    branches:
-      - main
-      - rel_*
-      - test/*
-    tags:
-      - 'v**'
-  pull_request:
+  workflow_dispatch:
+
+# Plugin builds require Architect's explicit permission. No push/PR/tag triggers.
 
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  TARGET_NAME: filters-of-mass-destruction-clap
-  PLUGIN_NAME: Filters of Mass Destruction
+  TARGET_NAME: flower-child-filter-clap
+  PLUGIN_NAME: Flower Child Filter
 
 defaults:
   run:
@@ -86,7 +81,7 @@ jobs:
           pushd build/${TARGET_NAME}_assets
           ls -al
 
-          7z a -r ../inst/Filters-of-Mass-Destruction-windows.zip *
+          7z a -r ../inst/Flower-Child-Filter-windows.zip *
 
       - name: Make Mac zip
         if: github.event_name != 'pull_request' && runner.os == 'macOS'
@@ -97,7 +92,7 @@ jobs:
           cp -r docs build/${TARGET_NAME}_assets/Docs
           cp -r resources/presets build/${TARGET_NAME}_assets/Presets
           pushd build/${TARGET_NAME}_assets
-          zip -r ../inst/Filters-of-Mass-Destruction-macos.zip .
+          zip -r ../inst/Flower-Child-Filter-macos.zip .
 
       - name: Upload artifact
         if: github.event_name != 'pull_request' && runner.os != 'Linux'  # We get this through docker
@@ -139,7 +134,7 @@ jobs:
           pushd build/${TARGET_NAME}_assets
           ls -al
 
-          tar cvzf ../inst/Filters-of-Mass-Destruction-linux.tgz .
+          tar cvzf ../inst/Flower-Child-Filter-linux.tgz .
 
       - name: Show Installer Directory
         run: |

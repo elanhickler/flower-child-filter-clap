@@ -1,15 +1,15 @@
 /*
- * Filters of Mass Destruction face host â€” no NamedPanel chrome.
+ * Flower Child Filter face host â€” no NamedPanel chrome.
  */
 
-#ifndef SOUNDEMOTE_FMD_UI_MAIN_PANEL_H
-#define SOUNDEMOTE_FMD_UI_MAIN_PANEL_H
+#ifndef SOUNDEMOTE_FLOWER_CHILD_UI_MAIN_PANEL_H
+#define SOUNDEMOTE_FLOWER_CHILD_UI_MAIN_PANEL_H
 
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "plugin-editor.h"
-#include "fmd-face.h"
+#include "flower-child-face.h"
 
-namespace soundemote::fmd::ui
+namespace soundemote::flower_child::ui
 {
 struct MainPanel : juce::Component
 {
@@ -17,8 +17,8 @@ struct MainPanel : juce::Component
     void resized() override;
     void pushScope(const float times[128]);
 
-    std::unique_ptr<FmdFace> face;
+    std::unique_ptr<FlowerChildFace> face;
     PluginEditor &editor;
 };
-} // namespace soundemote::fmd::ui
+} // namespace soundemote::flower_child::ui
 #endif

@@ -14,7 +14,7 @@
 #pragma once
 #include <soemdsp/soemdsp.hpp>
 
-namespace soundemote::fmd::dsp
+namespace soundemote::flower_child::dsp
 {
 namespace superlove_filter_detail
 {
@@ -274,4 +274,4 @@ class SuperLove
         }
     }
 };
-} // namespace soundemote::fmd::dsp
+} // namespace soundemote::flower_child::dsp

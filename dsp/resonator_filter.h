@@ -12,7 +12,7 @@
 #pragma once
 #include <soemdsp/soemdsp.hpp>
 
-namespace soundemote::fmd::dsp
+namespace soundemote::flower_child::dsp
 {
 namespace resonator_filter_detail
 {
@@ -345,4 +345,4 @@ class Resonator
         }
     }
 };
-} // namespace soundemote::fmd::dsp
+} // namespace soundemote::flower_child::dsp

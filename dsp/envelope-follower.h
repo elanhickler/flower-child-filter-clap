@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace soundemote::fmd::dsp
+namespace soundemote::flower_child::dsp
 {
 // Exponential attack/hold/decay follower. Time constants and hold use seconds.
 // Called exactly once per host sample, independently of filter or AA mode.
@@ -41,4 +41,4 @@ class EnvelopeFollower
         return value;
     }
 };
-} // namespace soundemote::fmd::dsp
+} // namespace soundemote::flower_child::dsp

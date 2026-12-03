@@ -17,7 +17,7 @@
 #include <soemdsp/soemdsp.hpp>
 #include "signed_gain.h"
 
-namespace soundemote::fmd::dsp
+namespace soundemote::flower_child::dsp
 {
 namespace clip_detail
 {
@@ -310,4 +310,4 @@ class SoftClipper
         return clip_detail::shape_aa(state, 0, x, aa);
     }
 };
-} // namespace soundemote::fmd::dsp
+} // namespace soundemote::flower_child::dsp

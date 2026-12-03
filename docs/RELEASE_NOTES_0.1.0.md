@@ -1,4 +1,6 @@
-Filters of Mass Destruction revives the complete Flower Child filter family as a CLAP-first stereo effect.
+> Historical pre-rename record. The builds described below do not validate the current renamed identity.
+
+Flower Child Filter revives the complete Flower Child filter family as a CLAP-first stereo effect.
 
 - 27 filter choices: Flower Child, Human, Yellowjacket, SuperLove, resonators, RS-MET responses, bypass, and Chaotic Phase Locking.
 - Sandbox soft clipper with Off, ADAA 1, and ADAA 2.

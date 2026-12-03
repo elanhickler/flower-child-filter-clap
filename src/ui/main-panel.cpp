@@ -1,11 +1,11 @@
 #include "main-panel.h"
 
-namespace soundemote::fmd::ui
+namespace soundemote::flower_child::ui
 {
 
 MainPanel::MainPanel(PluginEditor &e) : editor(e)
 {
-    face = std::make_unique<FmdFace>(e);
+    face = std::make_unique<FlowerChildFace>(e);
     addAndMakeVisible(*face);
 }
 
@@ -21,4 +21,4 @@ void MainPanel::pushScope(const float times[128])
         face->pushScope(times);
 }
 
-} // namespace soundemote::fmd::ui
+} // namespace soundemote::flower_child::ui

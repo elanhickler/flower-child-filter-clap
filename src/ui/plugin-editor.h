@@ -1,10 +1,10 @@
 /*
- * Filters of Mass Destruction â€” Soundemote
+ * Flower Child Filter â€” Soundemote
  * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_FMD_UI_PLUGIN_EDITOR_H
-#define SOUNDEMOTE_FMD_UI_PLUGIN_EDITOR_H
+#ifndef SOUNDEMOTE_FLOWER_CHILD_UI_PLUGIN_EDITOR_H
+#define SOUNDEMOTE_FLOWER_CHILD_UI_PLUGIN_EDITOR_H
 
 #include <functional>
 #include <utility>
@@ -25,7 +25,7 @@
 namespace jcmp = sst::jucegui::components;
 namespace jdat = sst::jucegui::data;
 
-namespace soundemote::fmd::ui
+namespace soundemote::flower_child::ui
 {
 
 struct MainPanel;
@@ -123,5 +123,5 @@ struct HasEditor
     PluginEditor &editor;
     HasEditor(PluginEditor &e) : editor(e) {}
 };
-} // namespace soundemote::fmd::ui
+} // namespace soundemote::flower_child::ui
 #endif

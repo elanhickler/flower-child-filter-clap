@@ -8,7 +8,7 @@
 #pragma once
 #include <soemdsp/soemdsp.hpp>
 
-namespace soundemote::fmd::dsp
+namespace soundemote::flower_child::dsp
 {
 namespace ladder_detail
 {
@@ -277,4 +277,4 @@ class Ladder
         return state.lastOut * .41;
     }
 };
-} // namespace soundemote::fmd::dsp
+} // namespace soundemote::flower_child::dsp

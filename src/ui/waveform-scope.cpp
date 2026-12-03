@@ -4,7 +4,7 @@
 #include "waveform-scope.h"
 #include <cstddef>
 
-namespace soundemote::fmd::ui
+namespace soundemote::flower_child::ui
 {
 namespace
 {
@@ -231,4 +231,4 @@ juce::Image WaveformScope::captureFrame(float scale)
         true);
     return image;
 }
-} // namespace soundemote::fmd::ui
+} // namespace soundemote::flower_child::ui

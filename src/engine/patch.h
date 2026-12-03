@@ -1,11 +1,11 @@
 /*
- * Filters of Mass Destruction â€” based on SideQuest Starting Point
+ * Flower Child Filter â€” based on SideQuest Starting Point
  *
  * Parameter surface matches soemdsp-sandbox reverbEffect
  * (public/node-graph-module-definitions.js).
  *
  * Copyright 2024-2025, Paul Walker and Various authors, as described in the github
- * transaction log. Soundemote adaptations for Filters of Mass Destruction.
+ * transaction log. Soundemote adaptations for Flower Child Filter.
  *
  * This source repo is released under the MIT license, but has
  * GPL3 dependencies, as such the combined work will be
@@ -14,8 +14,8 @@
  * The source code and license are at https://github.com/baconpaul/sidequest-startingpoint
  */
 
-#ifndef SOUNDEMOTE_FMD_ENGINE_PATCH_H
-#define SOUNDEMOTE_FMD_ENGINE_PATCH_H
+#ifndef SOUNDEMOTE_FLOWER_CHILD_ENGINE_PATCH_H
+#define SOUNDEMOTE_FLOWER_CHILD_ENGINE_PATCH_H
 
 #include <vector>
 #include <array>
@@ -29,7 +29,7 @@
 #include "sst/basic-blocks/dsp/Lag.h"
 #include "sst/plugininfra/patch-support/patch_base.h"
 
-namespace soundemote::fmd
+namespace soundemote::flower_child
 {
 namespace scpu = sst::cpputils;
 namespace pats = sst::plugininfra::patch_support;
@@ -65,7 +65,7 @@ struct Param : pats::ParamBase, sst::cpputils::active_set_overlay<Param>::partic
 struct Patch : pats::PatchBase<Patch, Param>
 {
     static constexpr uint32_t patchVersion{1};
-    static constexpr const char *id{"org.soundemote.filters-of-mass-destruction"};
+    static constexpr const char *id{"org.soundemote.flower-child-filter"};
 
     static constexpr uint32_t floatFlags{CLAP_PARAM_IS_AUTOMATABLE};
     static constexpr uint32_t boolFlags{CLAP_PARAM_IS_AUTOMATABLE | CLAP_PARAM_IS_STEPPED};
@@ -98,7 +98,7 @@ struct Patch : pats::PatchBase<Patch, Param>
     {
         auto pushParams = [this](auto &from) { this->pushMultipleParams(from.params()); };
 
-        pushParams(fmd);
+        pushParams(flowerChild);
 
         std::sort(params.begin(), params.end(),
                   [](const Param *a, const Param *b)
@@ -119,7 +119,7 @@ struct Patch : pats::PatchBase<Patch, Param>
                   });
     }
 
-    struct FmdNode
+    struct FlowerChildNode
     {
         Param frequency{floatMd()
                             .withRange(0, 1)
@@ -295,12 +295,12 @@ struct Patch : pats::PatchBase<Patch, Param>
                     &freqDecay, &freqDepth, &ampAttack, &ampHold, &ampDecay, &ampDepth};
         }
     };
-    FmdNode fmd;
+    FlowerChildNode flowerChild;
 
     char name[256]{"Init"};
 
     float migrateParamValueFromVersion(Param *p, float value, uint32_t version);
     void migratePatchFromVersion(uint32_t version);
 };
-} // namespace soundemote::fmd
+} // namespace soundemote::flower_child
 #endif // PATCH_H

@@ -40,7 +40,7 @@ static void setParam(const clap_plugin_t *plugin, const clap_plugin_params_t *pa
 }
 static const void *extension(const clap_host_t *, const char *) { return nullptr; }
 static void request(const clap_host_t *) {}
-static clap_host_t host{CLAP_VERSION, nullptr,   "FMD test host", "Soundemote", "",
+static clap_host_t host{CLAP_VERSION, nullptr,   "Flower Child test host", "Soundemote", "",
                         "1",          extension, request,         request,      request};
 struct State
 {
@@ -115,7 +115,7 @@ int main(int argc, char **argv)
             static_cast<const clap_plugin_factory_t *>(entry->get_factory(CLAP_PLUGIN_FACTORY_ID));
         require(factory && factory->get_plugin_count(factory) == 1, "factory count");
         auto *d = factory->get_plugin_descriptor(factory, 0);
-        require(!std::strcmp(d->id, "org.soundemote.filters-of-mass-destruction"), "identity");
+        require(!std::strcmp(d->id, "org.soundemote.flower-child-filter"), "identity");
         auto *p = factory->create_plugin(factory, &host, d->id);
         require(p && p->init(p), "plugin init");
         auto *params =

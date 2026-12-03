@@ -1,10 +1,12 @@
-# Filters of Mass Destruction revival checkpoint
+> Historical pre-rename record. The builds described below do not validate the current renamed identity.
+
+# Flower Child Filter revival checkpoint
 
 Date: 2026-12-03 (America/Phoenix). Version: 0.1.0.
 
 ## Delivered
 
-- New repository: filters-of-mass-destruction-clap, derived from Sabrina
+- New repository: flower-child-filter-clap, derived from Sabrina
   Reverb's CLAP-first/JUCE/SideQuest wrapper. Original sources untouched.
 - 27 choices covering the full legacy family, RS-MET LP/HP/BP responses,
   bypass, and Chaotic Phase Locking.
@@ -56,7 +58,7 @@ The initial template run passed Windows, macOS and Docker Linux builds;
 the rolling Ubuntu runner hit a libjack/C++ ABI mismatch. The native Linux
 runner is now pinned to Ubuntu 24.04 for revalidation. Updated interface
 builds and AU require the new CI run on their platforms. Windows binaries are not
-code-signed. Publication destination approved by Architect: elanhickler/filters-of-mass-destruction-clap.
+code-signed. Publication destination approved by Architect: elanhickler/flower-child-filter-clap.
 The initial release includes tested Windows artifacts; other platforms depend on CI.
 
 ## Sources

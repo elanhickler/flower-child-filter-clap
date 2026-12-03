@@ -5,8 +5,8 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET 10.15 CACHE STRING "Build for 10.14")
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-project(filters-of-mass-destruction-clap VERSION 0.1.1 LANGUAGES C CXX)
-set(PRODUCT_NAME "Filters of Mass Destruction")
+project(flower-child-filter-clap VERSION 0.1.1 LANGUAGES C CXX)
+set(PRODUCT_NAME "Flower Child Filter")
 # Keep host descriptor and wrapper bundle versions in sync.
 set(PRODUCT_VERSION "0.1.1")
 
@@ -39,13 +39,13 @@ message(STATUS "DISPLAY_VERSION=${GIT_IMPLIED_DISPLAY_VERSION}; COMMIT_HASH=${GI
 
 include(cmake/CmakeRC.cmake)
 file(GLOB_RECURSE PATCHES  "resources/factory_patches/*.sxsnp")
-cmrc_add_resource_library(${PROJECT_NAME}-patches NAMESPACE fmd_patches ${PATCHES})
+cmrc_add_resource_library(${PROJECT_NAME}-patches NAMESPACE flower_child_patches ${PATCHES})
 
 set(JUCE_PATH "${CMAKE_SOURCE_DIR}/libs/JUCE")
 add_subdirectory(libs)
 file(GLOB LEGACY_ART CONFIGURE_DEPENDS "resources/legacy/*")
 file(GLOB JSON_PRESETS CONFIGURE_DEPENDS "resources/presets/*.json")
-cmrc_add_resource_library(fmd-artwork NAMESPACE fmd_artwork ${LEGACY_ART} ${JSON_PRESETS})
+cmrc_add_resource_library(flower-child-artwork NAMESPACE flower_child_artwork ${LEGACY_ART} ${JSON_PRESETS})
 
 # Standalone vendored filter DSP
 include(cmake/soemdsp.cmake)
@@ -56,7 +56,7 @@ add_library(${PROJECT_NAME}-impl STATIC
 
         src/ui/plugin-editor.cpp
         src/ui/main-panel.cpp
-        src/ui/fmd-face.cpp
+        src/ui/flower-child-face.cpp
         src/ui/waveform-scope.cpp
 
         src/presets/preset-manager.cpp
@@ -78,7 +78,7 @@ set_target_properties(${PROJECT_NAME}-impl PROPERTIES
 target_compile_definitions(${PROJECT_NAME}-impl PRIVATE
         PRODUCT_NAME="${PRODUCT_NAME}"
         PRODUCT_VERSION="${PRODUCT_VERSION}"
-        PATCH_EXTENSION=".fmd"
+        PATCH_EXTENSION=".flowerchild"
 )
 
 if (${BUILD_SINGLE_ONLY})
@@ -109,8 +109,8 @@ target_link_libraries(${PROJECT_NAME}-impl PRIVATE
         sst-plugininfra::version_information
         sst::clap_juce_shim sst::clap_juce_shim_headers
         juce::juce_opengl
-        fmd-artwork
-        soemdsp::fmd
+        flower-child-artwork
+        soemdsp::flower_child
         ${PROJECT_NAME}-patches
 )
 
@@ -122,7 +122,7 @@ make_clapfirst_plugins(
 
         ENTRY_SOURCE src/clap/plugin-clap-entry.cpp
 
-        BUNDLE_IDENTIFER "org.soundemote.filters-of-mass-destruction"
+        BUNDLE_IDENTIFER "org.soundemote.flower-child-filter"
         BUNDLE_VERSION ${PROJECT_VERSION}
 
         COPY_AFTER_BUILD ${COPY_AFTER_BUILD}
@@ -135,7 +135,7 @@ make_clapfirst_plugins(
         #   target-postfix output-name clap-id
         # This allows you to make multiple standalones from a multi-plugin clap
         STANDALONE_CONFIGURATIONS
-            standalone "${PRODUCT_NAME}" "org.soundemote.filters-of-mass-destruction"
+            standalone "${PRODUCT_NAME}" "org.soundemote.flower-child-filter"
 
         # STANDALONE_MACOS_ICON "${CMAKE_SOURCE_DIR}/resources/mac_installer/Icon.icns"
 )

@@ -17,19 +17,19 @@ class ScopeProof final : public juce::JUCEApplication, private juce::Timer
                      [](const clap_host_t *) {},
                      [](const clap_host_t *) {},
                      [](const clap_host_t *) {}};
-    std::unique_ptr<soundemote::fmd::Engine> engine;
-    std::unique_ptr<soundemote::fmd::ui::PluginEditor> editor;
+    std::unique_ptr<soundemote::flower_child::Engine> engine;
+    std::unique_ptr<soundemote::flower_child::ui::PluginEditor> editor;
     std::unique_ptr<juce::DocumentWindow> window;
     juce::String outputPath;
     int ticks = 0, stage = 0;
 
   public:
-    const juce::String getApplicationName() override { return "FMD OpenGL renderer proof"; }
+    const juce::String getApplicationName() override { return "Flower Child OpenGL renderer proof"; }
     const juce::String getApplicationVersion() override { return "1"; }
     void initialise(const juce::String &args) override
     {
         outputPath = args.trim().unquoted();
-        engine = std::make_unique<soundemote::fmd::Engine>();
+        engine = std::make_unique<soundemote::flower_child::Engine>();
         engine->clapHost = &host;
         engine->setSampleRate(48000);
         window =
@@ -46,7 +46,7 @@ class ScopeProof final : public juce::JUCEApplication, private juce::Timer
             window->clearContentComponent();
             editor.reset();
         }
-        editor = std::make_unique<soundemote::fmd::ui::PluginEditor>(
+        editor = std::make_unique<soundemote::flower_child::ui::PluginEditor>(
             engine->audioToUi, engine->mainToAudio, &host, engine->scopeToUi);
         editor->zoomFactor = 1;
         editor->setSize(640, 384);
@@ -70,7 +70,7 @@ class ScopeProof final : public juce::JUCEApplication, private juce::Timer
     }
     void timerCallback() override
     {
-        using Scope = soundemote::fmd::ui::WaveformScope;
+        using Scope = soundemote::flower_child::ui::WaveformScope;
         auto &scope = editor->mainPanel->face->waveform;
         if (scope.status() == Scope::Status::failed)
         {

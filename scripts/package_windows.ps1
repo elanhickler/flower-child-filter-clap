@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $productVersion = [regex]::Match((Get-Content -LiteralPath (Join-Path $repo "CMakeLists.txt") -Raw), 'set\(PRODUCT_VERSION "([^"]+)"\)').Groups[1].Value
 if (!$productVersion) { throw "PRODUCT_VERSION missing" }
-$assets = Join-Path $repo 'build/filters-of-mass-destruction-clap_assets'
+$assets = Join-Path $repo 'build/flower-child-filter-clap_assets'
 $releaseRoot = Join-Path $repo 'release'
 $stage = Join-Path $releaseRoot ('windows-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
@@ -19,7 +19,7 @@ foreach ($name in @('LICENSE.md', 'README.md')) {
 Copy-Item -LiteralPath (Join-Path $repo 'resources/presets') -Destination (Join-Path $stage 'Presets') -Recurse
 Copy-Item -LiteralPath (Join-Path $repo 'docs') -Destination (Join-Path $stage 'Docs') -Recurse
 Copy-Item -LiteralPath (Join-Path $repo 'libs/JUCE/LICENSE.md') -Destination (Join-Path $stage 'JUCE-LICENSE.md')
-$archive = Join-Path $releaseRoot ('Filters-of-Mass-Destruction-' + $productVersion + '-windows-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.zip')
+$archive = Join-Path $releaseRoot ('Flower-Child-Filter-' + $productVersion + '-windows-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.zip')
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $archive
 Get-FileHash -LiteralPath $archive -Algorithm SHA256
 Write-Output $archive

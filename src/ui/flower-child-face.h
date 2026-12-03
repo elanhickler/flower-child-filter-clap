@@ -2,7 +2,7 @@
 #include "plugin-editor.h"
 #include "waveform-scope.h"
 #include <array>
-namespace soundemote::fmd::ui
+namespace soundemote::flower_child::ui
 {
 struct LegacyKnob : juce::Slider
 {
@@ -24,7 +24,7 @@ struct LegacyKnob : juce::Slider
         juce::Slider::mouseDown(e);
     }
 };
-struct FmdFace : juce::Component
+struct FlowerChildFace : juce::Component
 {
     PluginEditor &editor;
     WaveformScope waveform;
@@ -38,7 +38,7 @@ struct FmdFace : juce::Component
     std::array<float, 128> scope{};
     uint32_t selected = 500;
     juce::String selectedHelp;
-    explicit FmdFace(PluginEditor &);
+    explicit FlowerChildFace(PluginEditor &);
     void resized() override;
     void paint(juce::Graphics &) override;
     void pushScope(const float *);
@@ -47,4 +47,4 @@ struct FmdFace : juce::Component
     void send(uint32_t, float, bool bracket = true);
     juce::Rectangle<int> scaled(float, float, float, float) const;
 };
-} // namespace soundemote::fmd::ui
+} // namespace soundemote::flower_child::ui

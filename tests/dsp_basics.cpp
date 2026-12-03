@@ -1,7 +1,7 @@
 #include "catch2/catch2.hpp"
 #include "filter-bank.h"
 #include <cmath>
-using FlowerChild = soundemote::fmd::dsp::FilterBank;
+using FlowerChild = soundemote::flower_child::dsp::FilterBank;
 TEST_CASE("Every revision stays finite across rates and parameter corners")
 {
     for (double sr : {22050., 44100., 48000., 96000., 192000.})
@@ -51,7 +51,7 @@ TEST_CASE("ADAA soft clipper is finite, bounded and deterministic at repeated in
         for (double threshold : {0., .5, 1.})
             for (double knee : {0., .0001, .5, 1.})
             {
-                soundemote::fmd::dsp::SoftClipper a, b;
+                soundemote::flower_child::dsp::SoftClipper a, b;
                 for (int i = 0; i < 4000; ++i)
                 {
                     double x =
@@ -70,7 +70,7 @@ TEST_CASE("Follower timing stays in seconds across sample rates")
 {
     for (double rate : {22050., 44100., 48000., 96000., 192000.})
     {
-        soundemote::fmd::dsp::EnvelopeFollower env;
+        soundemote::flower_child::dsp::EnvelopeFollower env;
         double v = 0;
         for (int i = 0; i < (int)(rate * .02); ++i)
             v = env.sample(1, .02, .01, .04, rate);
@@ -86,7 +86,7 @@ TEST_CASE("Follower timing stays in seconds across sample rates")
 }
 TEST_CASE("Follower rate changes during hold preserve remaining seconds")
 {
-    soundemote::fmd::dsp::EnvelopeFollower env;
+    soundemote::flower_child::dsp::EnvelopeFollower env;
     double v = 0;
     v = env.sample(1, 0, .1, .1, 48000);
     for (int i = 0; i < 2400; ++i)
@@ -104,9 +104,9 @@ TEST_CASE("Follower rate changes during hold preserve remaining seconds")
 #include "../src/ui/waveform-beam.h"
 TEST_CASE("Waveform beam uses time on X and finite amplitude on Y")
 {
-    std::vector<soundemote::fmd::ui::BeamVertex> vertices;
+    std::vector<soundemote::flower_child::ui::BeamVertex> vertices;
     const float values[]{0, 1, -1, NAN, INFINITY};
-    soundemote::fmd::ui::buildWaveformBeam(values, 164, 122, vertices);
+    soundemote::flower_child::ui::buildWaveformBeam(values, 164, 122, vertices);
     REQUIRE(vertices.size() == 24);
     REQUIRE(vertices.front().x0 == 0);
     REQUIRE(vertices.back().x1 == 164);
@@ -118,7 +118,7 @@ TEST_CASE("Waveform beam uses time on X and finite amplitude on Y")
         REQUIRE(v.y0 >= 0);
         REQUIRE(v.y0 <= 122);
     }
-    soundemote::fmd::ui::buildWaveformBeam({}, 164, 122, vertices);
+    soundemote::flower_child::ui::buildWaveformBeam({}, 164, 122, vertices);
     REQUIRE(vertices.empty());
 }
 
@@ -127,9 +127,9 @@ TEST_CASE("Legacy filtered zero crossings lock the waveform across host rates")
 {
     for (double rate : {22050., 44100., 48000., 96000., 192000.})
     {
-        soundemote::fmd::WaveformCapture capture;
+        soundemote::flower_child::WaveformCapture capture;
         capture.reset(rate);
-        soundemote::fmd::WaveformCapture::Frame frame{}, previous{};
+        soundemote::flower_child::WaveformCapture::Frame frame{}, previous{};
         int frames = 0, compared = 0;
         double maximumDifference = 0;
         for (int i = 0; i < (int)(rate * .5); ++i)
@@ -158,8 +158,8 @@ TEST_CASE("Legacy filtered zero crossings lock the waveform across host rates")
 }
 TEST_CASE("Scope silence and rate changes cannot leave stale or non-finite frames")
 {
-    soundemote::fmd::WaveformCapture capture;
-    soundemote::fmd::WaveformCapture::Frame frame{};
+    soundemote::flower_child::WaveformCapture capture;
+    soundemote::flower_child::WaveformCapture::Frame frame{};
     for (int i = 0; i < 24000; ++i)
         capture.push((float)std::sin(i * .05), frame);
     int emitted = 0;
@@ -182,8 +182,8 @@ TEST_CASE("Scope silence and rate changes cannot leave stale or non-finite frame
 #include "../src/engine/scope-frames.h"
 TEST_CASE("Full scope display queue drops frames without overwriting unread data")
 {
-    soundemote::fmd::ScopeFrames queue;
-    soundemote::fmd::ScopeFrames::Frame frame{}, read{};
+    soundemote::flower_child::ScopeFrames queue;
+    soundemote::flower_child::ScopeFrames::Frame frame{}, read{};
     for (int round = 0; round < 100; ++round)
     {
         for (int i = 0; i < 7; ++i)

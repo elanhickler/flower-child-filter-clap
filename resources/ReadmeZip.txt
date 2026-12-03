@@ -1,4 +1,4 @@
-Filters of Mass Destruction - Soundemote
+Flower Child Filter - Soundemote
 27 legacy filter choices plus a soft clipper with Off / ADAA 1 / ADAA 2.
 
 Windows: copy the .clap into %LOCALAPPDATA%\Programs\Common\CLAP\

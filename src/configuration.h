@@ -1,10 +1,10 @@
 /*
- * Filters of Mass Destruction â€” Soundemote
+ * Flower Child Filter â€” Soundemote
  * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_FMD_CONFIGURATION_H
-#define SOUNDEMOTE_FMD_CONFIGURATION_H
+#ifndef SOUNDEMOTE_FLOWER_CHILD_CONFIGURATION_H
+#define SOUNDEMOTE_FLOWER_CHILD_CONFIGURATION_H
 
 #include <stddef.h>
 #include <cstdint>
@@ -14,14 +14,14 @@
 #include "sst/plugininfra/version_information.h"
 #include <fmt/core.h>
 
-namespace soundemote::fmd
+namespace soundemote::flower_child
 {
 
 static constexpr size_t blockSize{1};
 
 extern int debugLevel;
 
-} // namespace soundemote::fmd
+} // namespace soundemote::flower_child
 
 inline std::string fileTrunc(const std::string &f)
 {

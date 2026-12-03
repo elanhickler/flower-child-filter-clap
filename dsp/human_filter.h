@@ -23,7 +23,7 @@
 #pragma once
 #include <soemdsp/soemdsp.hpp>
 
-namespace soundemote::fmd::dsp
+namespace soundemote::flower_child::dsp
 {
 namespace human_filter_detail
 {
@@ -281,4 +281,4 @@ class Human
         }
     }
 };
-} // namespace soundemote::fmd::dsp
+} // namespace soundemote::flower_child::dsp

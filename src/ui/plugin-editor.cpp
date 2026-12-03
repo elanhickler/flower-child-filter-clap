@@ -1,5 +1,5 @@
 /*
- * Filters of Mass Destruction â€” Soundemote
+ * Flower Child Filter â€” Soundemote
  * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
@@ -29,7 +29,7 @@
 #include "patch-data-bindings.h"
 #include "main-panel.h"
 
-namespace soundemote::fmd::ui
+namespace soundemote::flower_child::ui
 {
 
 struct IdleTimer : juce::Timer
@@ -43,7 +43,7 @@ PluginEditor::PluginEditor(Engine::audioToUIQueue_t &atou, Engine::mainToAudioQu
                            const clap_host_t *h, ScopeFrames &scope)
     : jcmp::WindowPanel(true), scopeFrames(scope), audioToUI(atou), mainToAudio(utoa), clapHost(h)
 {
-    setTitle("Filters of Mass Destruction");
+    setTitle("Flower Child Filter");
     setAccessible(true);
     sst::jucegui::style::StyleSheet::initializeStyleSheets([]() {});
 
@@ -64,8 +64,8 @@ PluginEditor::PluginEditor(Engine::audioToUIQueue_t &atou, Engine::mainToAudioQu
     addChildComponent(*toolTip);
 
     auto userPath = sst::plugininfra::paths::bestDocumentsVendorFolderPathFor(
-        "Soundemote", "FiltersOfMassDestruction");
-    defaultsProvider = std::make_unique<defaultsProvder_t>(userPath, "FiltersOfMassDestruction",
+        "Soundemote", "FlowerChildFilter");
+    defaultsProvider = std::make_unique<defaultsProvder_t>(userPath, "FlowerChildFilter",
                                                            defaultName, [](auto e, auto b)
                                                            { SQLOG("[ERROR]" << e << " " << b); });
     setSkinFromDefaults();
@@ -423,7 +423,7 @@ void PluginEditor::setScreenSize(int titleHeights)
 namespace
 {
 constexpr const char *kPresetKind = "module-settings";
-constexpr const char *kPresetType = "filtersOfMassDestruction";
+constexpr const char *kPresetType = "flowerChildFilter";
 
 float jsonParamNumber(const juce::var &v, float fallback)
 {
@@ -441,7 +441,7 @@ float jsonParamNumber(const juce::var &v, float fallback)
 juce::String PluginEditor::jsonPresetFromPatch() const
 {
     auto *params = new juce::DynamicObject();
-    const auto &s = patchCopy.fmd;
+    const auto &s = patchCopy.flowerChild;
     params->setProperty("frequency", s.frequency.value);
     params->setProperty("resonance", s.resonance.value);
     params->setProperty("chaos", s.chaos.value);
@@ -482,14 +482,14 @@ bool PluginEditor::applyJsonPreset(const juce::String &text)
     if (parsed["soundemote"].toString() != kPresetKind)
         return false;
     const auto type = parsed["type"].toString();
-    if (type != kPresetType && type != "Filters of Mass Destruction")
+    if (type != kPresetType && type != "Flower Child Filter")
         return false;
     auto params = parsed["params"];
     auto *obj = params.getDynamicObject();
     if (!obj)
         return false;
 
-    auto &s = patchCopy.fmd;
+    auto &s = patchCopy.flowerChild;
     auto set = [this, obj](Param &p, const char *key)
     {
         if (obj->hasProperty(key))
@@ -819,4 +819,4 @@ void PluginEditor::onStyleChanged()
         lnf->setStyle(style());
 }
 
-} // namespace soundemote::fmd::ui
+} // namespace soundemote::flower_child::ui

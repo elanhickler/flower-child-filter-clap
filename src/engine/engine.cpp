@@ -1,7 +1,7 @@
 #include "engine/engine.h"
 #include <algorithm>
 #include <cmath>
-namespace soundemote::fmd
+namespace soundemote::flower_child
 {
 int debugLevel{0};
 Engine::Engine() { reset(); }
@@ -10,8 +10,8 @@ void Engine::reset()
 {
     scopeCapture.reset(sampleRate);
     for (unsigned ch = 0; ch < 2; ++ch)
-        filters[ch].reset((unsigned)patch.fmd.seed.value, ch);
-    lastSeed = (int)patch.fmd.seed.value;
+        filters[ch].reset((unsigned)patch.flowerChild.seed.value, ch);
+    lastSeed = (int)patch.flowerChild.seed.value;
     frequencyFollower.reset();
     amplitudeFollower.reset();
     for (auto &c : clippers)
@@ -55,7 +55,7 @@ void Engine::process(const clap_output_events_t *q, const float *const *input, u
             ++it;
     }
     lagHandler.process();
-    auto &p = patch.fmd;
+    auto &p = patch.flowerChild;
     if (lastSeed != (int)p.seed.value)
     {
         lastSeed = (int)p.seed.value;
@@ -328,4 +328,4 @@ void Engine::onMainThread()
     }
 }
 
-} // namespace soundemote::fmd
+} // namespace soundemote::flower_child

@@ -1,10 +1,10 @@
 /*
- * Filters of Mass Destruction â€” Soundemote
+ * Flower Child Filter â€” Soundemote
  * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_FMD_ENGINE_ENGINE_H
-#define SOUNDEMOTE_FMD_ENGINE_ENGINE_H
+#ifndef SOUNDEMOTE_FLOWER_CHILD_ENGINE_ENGINE_H
+#define SOUNDEMOTE_FLOWER_CHILD_ENGINE_ENGINE_H
 
 #include <memory>
 #include <array>
@@ -26,7 +26,7 @@
 #include "engine/waveform-capture.h"
 #include "engine/scope-frames.h"
 
-namespace soundemote::fmd
+namespace soundemote::flower_child
 {
 struct Engine
 {
@@ -147,5 +147,5 @@ struct Engine
 
     const clap_host_t *clapHost{nullptr};
 };
-} // namespace soundemote::fmd
+} // namespace soundemote::flower_child
 #endif // SYNTH_H

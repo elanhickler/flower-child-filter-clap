@@ -1,6 +1,6 @@
 #include "ui/plugin-editor.h"
 #include "ui/main-panel.h"
-#include "ui/fmd-artwork.h"
+#include "ui/flower-child-artwork.h"
 #include <iostream>
 #include <cmath>
 
@@ -17,10 +17,10 @@ int main(int argc, char **argv)
                      [](const clap_host_t *) {},
                      [](const clap_host_t *) {},
                      [](const clap_host_t *) {}};
-    auto engine = std::make_unique<soundemote::fmd::Engine>();
+    auto engine = std::make_unique<soundemote::flower_child::Engine>();
     engine->clapHost = &host;
     engine->setSampleRate(48000);
-    auto editor = std::make_unique<soundemote::fmd::ui::PluginEditor>(
+    auto editor = std::make_unique<soundemote::flower_child::ui::PluginEditor>(
         engine->audioToUi, engine->mainToAudio, &host, engine->scopeToUi);
     editor->zoomFactor = 1;
     editor->setSize(640, 384);
@@ -40,7 +40,7 @@ int main(int argc, char **argv)
     if (!sawSignal)
         return 6;
     int size = 0;
-    if (!FmdArtwork::getNamedResource("EnvelopeSweep_json", size) || size == 0)
+    if (!FlowerChildArtwork::getNamedResource("EnvelopeSweep_json", size) || size == 0)
         return 2;
     auto image = editor->createComponentSnapshot(editor->getLocalBounds(), true, 2.f);
     if (argc != 2 || !image.isValid())
@@ -54,5 +54,5 @@ int main(int argc, char **argv)
     juce::PNGImageFormat png;
     if (!png.writeImageToStream(image, *stream))
         return 5;
-    std::cout << "Rendered editor chrome only; use fmd-woscope-proof for the actual OpenGL beam\n";
+    std::cout << "Rendered editor chrome only; use flower-child-woscope-proof for the actual OpenGL beam\n";
 }

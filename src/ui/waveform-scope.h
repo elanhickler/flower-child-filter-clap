@@ -4,7 +4,7 @@
 #include <atomic>
 #include <mutex>
 
-namespace soundemote::fmd::ui
+namespace soundemote::flower_child::ui
 {
 class WaveformScope final : public juce::Component, private juce::OpenGLRenderer
 {
@@ -44,4 +44,4 @@ class WaveformScope final : public juce::Component, private juce::OpenGLRenderer
     void draw(int width, int height, float scale);
     void fail(const juce::String &);
 };
-} // namespace soundemote::fmd::ui
+} // namespace soundemote::flower_child::ui

@@ -1,15 +1,15 @@
 /*
- * Filters of Mass Destruction â€” Soundemote
+ * Flower Child Filter â€” Soundemote
  * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_FMD_UI_UI_DEFAULTS_H
-#define SOUNDEMOTE_FMD_UI_UI_DEFAULTS_H
+#ifndef SOUNDEMOTE_FLOWER_CHILD_UI_UI_DEFAULTS_H
+#define SOUNDEMOTE_FLOWER_CHILD_UI_UI_DEFAULTS_H
 
 #include "configuration.h"
 #include <sst/plugininfra/userdefaults.h>
 
-namespace soundemote::fmd::ui
+namespace soundemote::flower_child::ui
 {
 enum Defaults
 {
@@ -42,6 +42,6 @@ inline std::string defaultName(Defaults d)
 }
 
 using defaultsProvder_t = sst::plugininfra::defaults::Provider<Defaults, Defaults::numDefaults>;
-} // namespace soundemote::fmd::ui
+} // namespace soundemote::flower_child::ui
 
 #endif // UI_DEFAULTS_H

@@ -57,7 +57,7 @@
 #pragma once
 #include <soemdsp/soemdsp.hpp>
 
-namespace soundemote::fmd::dsp
+namespace soundemote::flower_child::dsp
 {
 namespace detail
 {
@@ -476,4 +476,4 @@ class FlowerChild
         return dirty ? out * 5.22 : out * 1.31;
     }
 };
-} // namespace soundemote::fmd::dsp
+} // namespace soundemote::flower_child::dsp

@@ -1,10 +1,10 @@
 /*
- * Filters of Mass Destruction â€” Soundemote
+ * Flower Child Filter â€” Soundemote
  * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_FMD_PRESETS_PRESET_MANAGER_H
-#define SOUNDEMOTE_FMD_PRESETS_PRESET_MANAGER_H
+#ifndef SOUNDEMOTE_FLOWER_CHILD_PRESETS_PRESET_MANAGER_H
+#define SOUNDEMOTE_FLOWER_CHILD_PRESETS_PRESET_MANAGER_H
 
 #include <clap/clap.h>
 #include "filesystem/import.h"
@@ -17,7 +17,7 @@
 #include <set>
 #include <string>
 
-namespace soundemote::fmd::presets
+namespace soundemote::flower_child::presets
 {
 struct PresetManager
 {
@@ -55,5 +55,5 @@ struct PresetManager
                                        const std::string &name, const clap_host_t *,
                                        const clap_host_params_t *p = nullptr);
 };
-} // namespace soundemote::fmd::presets
+} // namespace soundemote::flower_child::presets
 #endif // PRESET_MANAGER_H

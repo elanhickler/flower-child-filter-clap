@@ -1,17 +1,17 @@
-#include "fmd-face.h"
-#include "fmd-artwork.h"
+#include "flower-child-face.h"
+#include "flower-child-artwork.h"
 #include <cmath>
-namespace soundemote::fmd::ui
+namespace soundemote::flower_child::ui
 {
 LegacyKnob::LegacyKnob(bool large)
 {
     image = juce::ImageCache::getFromMemory(
-        large ? FmdArtwork::knob_big_png : FmdArtwork::knob_small_png,
-        large ? FmdArtwork::knob_big_pngSize : FmdArtwork::knob_small_pngSize);
+        large ? FlowerChildArtwork::knob_big_png : FlowerChildArtwork::knob_small_png,
+        large ? FlowerChildArtwork::knob_big_pngSize : FlowerChildArtwork::knob_small_pngSize);
     pointer = juce::Drawable::createFromImageData(
-        large ? FmdArtwork::knob_big_ringpointer_svg : FmdArtwork::knob_small_ringpointer_svg,
-        large ? FmdArtwork::knob_big_ringpointer_svgSize
-              : FmdArtwork::knob_small_ringpointer_svgSize);
+        large ? FlowerChildArtwork::knob_big_ringpointer_svg : FlowerChildArtwork::knob_small_ringpointer_svg,
+        large ? FlowerChildArtwork::knob_big_ringpointer_svgSize
+              : FlowerChildArtwork::knob_small_ringpointer_svgSize);
     setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
     setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
     setMouseDragSensitivity(220);
@@ -28,18 +28,18 @@ void LegacyKnob::paint(juce::Graphics &g)
     g.addTransform(juce::AffineTransform::rotation(angle, size * .5f, size * .5f));
     pointer->drawWithin(g, {0, 0, size, size}, juce::RectanglePlacement::stretchToFit, 1.f);
 }
-FmdFace::FmdFace(PluginEditor &e) : editor(e)
+FlowerChildFace::FlowerChildFace(PluginEditor &e) : editor(e)
 {
-    background = juce::ImageCache::getFromMemory(FmdArtwork::backround_2x_png,
-                                                 FmdArtwork::backround_2x_pngSize);
-    envelopePanels = juce::ImageCache::getFromMemory(FmdArtwork::ef_adsr_section_2x_png,
-                                                     FmdArtwork::ef_adsr_section_2x_pngSize);
-    teko = juce::Typeface::createSystemTypefaceFor(FmdArtwork::TekoMedium_ttf,
-                                                   FmdArtwork::TekoMedium_ttfSize);
-    mono = juce::Typeface::createSystemTypefaceFor(FmdArtwork::ShareTechMonoRegular_ttf,
-                                                   FmdArtwork::ShareTechMonoRegular_ttfSize);
-    roboto = juce::Typeface::createSystemTypefaceFor(FmdArtwork::RobotoRegular_ttf,
-                                                     FmdArtwork::RobotoRegular_ttfSize);
+    background = juce::ImageCache::getFromMemory(FlowerChildArtwork::backround_2x_png,
+                                                 FlowerChildArtwork::backround_2x_pngSize);
+    envelopePanels = juce::ImageCache::getFromMemory(FlowerChildArtwork::ef_adsr_section_2x_png,
+                                                     FlowerChildArtwork::ef_adsr_section_2x_pngSize);
+    teko = juce::Typeface::createSystemTypefaceFor(FlowerChildArtwork::TekoMedium_ttf,
+                                                   FlowerChildArtwork::TekoMedium_ttfSize);
+    mono = juce::Typeface::createSystemTypefaceFor(FlowerChildArtwork::ShareTechMonoRegular_ttf,
+                                                   FlowerChildArtwork::ShareTechMonoRegular_ttfSize);
+    roboto = juce::Typeface::createSystemTypefaceFor(FlowerChildArtwork::RobotoRegular_ttf,
+                                                     FlowerChildArtwork::RobotoRegular_ttfSize);
     addAndMakeVisible(waveform);
     addAndMakeVisible(titleBar);
     addAndMakeVisible(parameterName);
@@ -48,7 +48,7 @@ FmdFace::FmdFace(PluginEditor &e) : editor(e)
     addAndMakeVisible(algorithm);
     addChildComponent(aa);
     addAndMakeVisible(presets);
-    titleBar.setText("FILTERS OF MASS DESTRUCTION", juce::dontSendNotification);
+    titleBar.setText("FLOWER CHILD FILTER", juce::dontSendNotification);
     titleBar.setColour(juce::Label::textColourId, juce::Colour(0xffd0ccd8));
     titleBar.setInterceptsMouseClicks(false, false);
     menuButton.onClick = [this] { editor.showUiSizeMenu(); };
@@ -104,7 +104,7 @@ FmdFace::FmdFace(PluginEditor &e) : editor(e)
         if (i < 0 || i >= 6)
             return;
         int size = 0;
-        auto *t = FmdArtwork::getNamedResource(files[i], size);
+        auto *t = FlowerChildArtwork::getNamedResource(files[i], size);
         if (t)
             editor.applyJsonPreset(juce::String::fromUTF8(t, size));
     };
@@ -154,7 +154,7 @@ FmdFace::FmdFace(PluginEditor &e) : editor(e)
         };
     inspect(500);
 }
-void FmdFace::send(uint32_t id, float v, bool bracket)
+void FlowerChildFace::send(uint32_t id, float v, bool bracket)
 {
     auto *p = editor.patchCopy.paramMap.at(id);
     v = std::clamp(v, p->meta.minVal, p->meta.maxVal);
@@ -167,7 +167,7 @@ void FmdFace::send(uint32_t id, float v, bool bracket)
     editor.requestParamsFlush();
     inspect(id);
 }
-void FmdFace::inspect(uint32_t id)
+void FlowerChildFace::inspect(uint32_t id)
 {
     selected = id;
     if (id >= 512)
@@ -190,7 +190,7 @@ void FmdFace::inspect(uint32_t id)
     updateReadout();
     repaint();
 }
-void FmdFace::updateReadout()
+void FlowerChildFace::updateReadout()
 {
     auto *p = editor.patchCopy.paramMap.at(selected);
     parameterName.setText(p->meta.name, juce::dontSendNotification);
@@ -200,12 +200,12 @@ void FmdFace::updateReadout()
                                : juce::String(t ? *t : std::to_string(p->value)),
                            juce::dontSendNotification);
 }
-juce::Rectangle<int> FmdFace::scaled(float x, float y, float w, float h) const
+juce::Rectangle<int> FlowerChildFace::scaled(float x, float y, float w, float h) const
 {
     float s = (float)getWidth() / 640.f;
     return juce::Rectangle<float>(x * s, y * s, w * s, h * s).toNearestInt();
 }
-void FmdFace::resized()
+void FlowerChildFace::resized()
 {
     float s = (float)getWidth() / 640.f;
     waveform.setBounds(scaled(238, 113, 164, 122));
@@ -314,13 +314,13 @@ void FmdFace::resized()
         knobs[i]->setBounds(scaled(x, y, w, w * 1.11f));
     }
 }
-void FmdFace::pushScope(const float *data)
+void FlowerChildFace::pushScope(const float *data)
 {
     std::copy(data, data + scope.size(), scope.begin());
     waveform.pushSamples(data);
     repaint(scaled(238, 113, 164, 122));
 }
-void FmdFace::paint(juce::Graphics &g)
+void FlowerChildFace::paint(juce::Graphics &g)
 {
     g.fillAll(juce::Colour(0xff100f1c));
     float s = (float)getWidth() / 640.f;
@@ -333,8 +333,8 @@ void FmdFace::paint(juce::Graphics &g)
     g.fillRect(490.f, 27.f, 150.f, 34.f);
     g.setColour(juce::Colour(0xffddd8e8));
     g.setFont(juce::Font(teko).withHeight(17));
-    g.drawText("FILTERS OF MASS", 490, 28, 142, 15, juce::Justification::centred);
-    g.drawText("DESTRUCTION", 490, 43, 142, 15, juce::Justification::centred);
+    g.drawText("FLOWER CHILD", 490, 28, 142, 15, juce::Justification::centred);
+    g.drawText("FILTER", 490, 43, 142, 15, juce::Justification::centred);
     g.drawText("CHAOS", 171, 76, 72, 24, juce::Justification::centred);
     // The old smoothing/oversampling slots are not exposed as dummy controls.
     g.setGradientFill(juce::ColourGradient(juce::Colour(0xff302739), 320, 253,
@@ -352,4 +352,4 @@ void FmdFace::paint(juce::Graphics &g)
     g.setFont(juce::Font(roboto).withHeight(9));
     g.drawFittedText(selectedHelp, 418, 325, 205, 48, juce::Justification::topLeft, 4);
 }
-} // namespace soundemote::fmd::ui
+} // namespace soundemote::flower_child::ui

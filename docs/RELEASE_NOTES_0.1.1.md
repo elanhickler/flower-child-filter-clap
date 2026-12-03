@@ -1,4 +1,6 @@
-## Filters of Mass Destruction 0.1.1
+> Historical pre-rename record. The builds described below do not validate the current renamed identity.
+
+## Flower Child Filter 0.1.1
 
 - Replaces the basic CPU trace with a custom, minimal OpenGL waveform renderer
   adapted from m1el/woscope's Gaussian beam shaders (MIT).

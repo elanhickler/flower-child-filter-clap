@@ -1,5 +1,5 @@
 /*
- * Filters of Mass Destruction â€” Soundemote
+ * Flower Child Filter â€” Soundemote
  * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
@@ -12,9 +12,9 @@
 
 #include <cmrc/cmrc.hpp>
 
-CMRC_DECLARE(fmd_patches);
+CMRC_DECLARE(flower_child_patches);
 
-namespace soundemote::fmd::presets
+namespace soundemote::flower_child::presets
 {
 
 PresetManager::PresetManager(const clap_host_t *ch) : clapHost(ch)
@@ -22,7 +22,7 @@ PresetManager::PresetManager(const clap_host_t *ch) : clapHost(ch)
     try
     {
         userPath = sst::plugininfra::paths::bestDocumentsVendorFolderPathFor(
-            "Soundemote", "FiltersOfMassDestruction");
+            "Soundemote", "FlowerChildFilter");
         if (clapHost)
             fs::create_directories(userPath);
         userPatchesPath = userPath / "Patches";
@@ -36,7 +36,7 @@ PresetManager::PresetManager(const clap_host_t *ch) : clapHost(ch)
 
     try
     {
-        auto fs = cmrc::fmd_patches::get_filesystem();
+        auto fs = cmrc::flower_child_patches::get_filesystem();
         for (const auto &d : fs.iterate_directory(factoryPath))
         {
             if (d.is_directory())
@@ -181,7 +181,7 @@ void PresetManager::loadFactoryPreset(Patch &patch, Engine::mainToAudioQueue_T &
 {
     try
     {
-        auto fs = cmrc::fmd_patches::get_filesystem();
+        auto fs = cmrc::flower_child_patches::get_filesystem();
         auto f = fs.open(std::string() + factoryPath + "/" + cat + "/" + pat);
         auto pb = std::string(f.begin(), f.end());
         patch.fromState(pb);
@@ -274,4 +274,4 @@ void PresetManager::sendEntirePatchToAudio(Patch &patch, Engine::mainToAudioQueu
     }
 }
 
-} // namespace soundemote::fmd::presets
+} // namespace soundemote::flower_child::presets

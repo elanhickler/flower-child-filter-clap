@@ -1,6 +1,6 @@
 # Licenses and attribution
 
-Filters of Mass Destruction: Soundemote / Argi (Elan) Hickler.
+Flower Child Filter: Soundemote / Argi (Elan) Hickler.
 Original Flower Child source is retained in reference/flower-child.
 Portable DSP and sandbox math adaptations: Soundemote.
 RS-MET ladder design: Robin Schmidt; Human and other legacy family sources

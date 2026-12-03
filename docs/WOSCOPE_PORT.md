@@ -32,7 +32,7 @@ the left edge; no segment connects the previous right edge to the next left.
 - CPU tests: monotone time coordinates, finite/clamped geometry, filtered
   trigger stability at 22.05/44.1/48/96/192 kHz, bounded frame rate, silence,
   non-finite input and rate/reset recovery.
-- fmd-woscope-proof: actual compiled OpenGL shaders, framebuffer readback,
+- flower-child-woscope-proof: actual compiled OpenGL shaders, framebuffer readback,
   a full-width time waveform, silence at 1x, rendered scope at 2x, waveform
   lock acquisition, and destruction/recreation of the editor and context.
   The temporary native test peer closes itself. It does not automate another
@@ -48,8 +48,8 @@ https://github.com/RobinSchmidt/RS-MET/tree/master/Libraries/RobsJuceModules/rap
 To repeat the native graphics proof on a machine with OpenGL 3.2:
 
 ```sh
-cmake --build build --config Release --target fmd-woscope-proof
-build/tests/Release/fmd-woscope-proof.exe build/woscope-proof.png
+cmake --build build --config Release --target flower-child-woscope-proof
+build/tests/Release/flower-child-woscope-proof.exe build/woscope-proof.png
 ```
 
 The audio-to-UI scope channel has seven usable frames. A full channel drops a

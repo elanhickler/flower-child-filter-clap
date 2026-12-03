@@ -12,7 +12,7 @@
 #pragma once
 #include <soemdsp/soemdsp.hpp>
 
-namespace soundemote::fmd::dsp
+namespace soundemote::flower_child::dsp
 {
 namespace yellowjacket_filter_detail
 {
@@ -199,4 +199,4 @@ class Yellowjacket
         return out;
     }
 };
-} // namespace soundemote::fmd::dsp
+} // namespace soundemote::flower_child::dsp

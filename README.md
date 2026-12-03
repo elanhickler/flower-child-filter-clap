@@ -1,12 +1,15 @@
-# Filters of Mass Destruction
+# Flower Child Filter
+
+The source has been renamed. No build has been authorized or run for the new
+identity. Automatic builds/publication are disabled. See [current status and
+remaining work](docs/PROJECT_STATUS.md). Previous binaries are legacy drafts.
 
 Soundemote's Flower Child filter family, revived as a CLAP-first stereo effect.
 
-[Downloads](https://github.com/elanhickler/filters-of-mass-destruction-clap/releases)
+[Source repository](https://github.com/elanhickler/flower-child-filter-clap)
 CLAP is the native plugin; VST3, AUv2 (macOS), and standalone use clap-wrapper,
 following Sabrina Reverb's SideQuest/JUCE structure.
 
-![Restored Flower Child interface](docs/interface-preview.png)
 
 ## Filter bank
 
@@ -46,13 +49,13 @@ selector position.
 ```sh
 git submodule update --init --recursive
 cmake -S . -B build -DCOPY_AFTER_BUILD=OFF
-cmake --build build --config Release --target filters-of-mass-destruction-clap_all filters-of-mass-destruction-clap-tests fmd-clap-host
+cmake --build build --config Release --target flower-child-filter-clap_all flower-child-filter-clap-tests flower-child-clap-host
 ctest --test-dir build/tests -C Release --output-on-failure
 ```
 
 Windows: Visual Studio 2022 x64 and CMake 3.28+. macOS/Linux use the same
 cross-platform dependency structure; builds on those platforms require CI.
-Artifacts: `build/filters-of-mass-destruction-clap_assets/`.
+Artifacts: `build/flower-child-filter-clap_assets/`.
 
 ## Provenance and fidelity
 

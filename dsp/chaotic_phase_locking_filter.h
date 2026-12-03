@@ -12,7 +12,7 @@
 #pragma once
 #include <soemdsp/soemdsp.hpp>
 
-namespace soundemote::fmd::dsp
+namespace soundemote::flower_child::dsp
 {
 namespace chaotic_phase_locking_filter_detail
 {
@@ -140,4 +140,4 @@ class Chaotic
         return -dcOut;
     }
 };
-} // namespace soundemote::fmd::dsp
+} // namespace soundemote::flower_child::dsp
