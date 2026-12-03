@@ -76,3 +76,9 @@ and Docker Ubuntu 20 builds passed. The first upload attempt expected an
 existing release; a release entry was created and only the upload job retried.
 Future tags use the template's fresh-release setting. The original panel and
 burger-menu settings are included in all platform packages.
+
+The upload retry published all six assets successfully, then the legacy
+composite action's redundant tag rewrite was denied by GitHub. Future releases
+no longer rewrite an existing tag. A separate verified-artifact publisher
+checks all four platform build results and the exact tag/source SHA before
+uploading; it reuses those tested artifacts and preserves the tag.

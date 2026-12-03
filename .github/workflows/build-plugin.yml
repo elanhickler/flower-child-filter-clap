@@ -165,5 +165,5 @@ jobs:
         with:
           tag: ${{ github.ref_name }}
           reuse_tag: false
-          create_tag: true
+          create_tag: false
           token: ${{ secrets.GITHUB_TOKEN }}

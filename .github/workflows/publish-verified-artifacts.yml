@@ -1,0 +1,44 @@
+name: Publish verified release artifacts
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Existing run whose four platform build jobs passed
+        required: true
+      tag:
+        description: Existing release tag (never moved by this workflow)
+        required: true
+        default: v0.1.0
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      VERIFIED_RUN: ${{ inputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify all platform builds passed and tag matches their source
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VERIFIED_RUN/jobs?per_page=100" > jobs.json
+          test "$(jq '[.jobs[] | select(.name | startswith("Build -"))] | length' jobs.json)" = 4
+          test "$(jq '[.jobs[] | select(.name | startswith("Build -")) | select(.conclusion != "success")] | length' jobs.json)" = 0
+          run_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VERIFIED_RUN" --jq .head_sha)
+          tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+          test "$run_sha" = "$tag_sha"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          path: artifacts
+      - name: Publish packages without rewriting the tag
+        run: |
+          test "$(find artifacts -type f | wc -l)" = 3
+          while IFS= read -r -d '' file; do
+            gh release upload "$TAG" "$file" --clobber
+          done < <(find artifacts -type f -print0)
+          gh release edit "$TAG" --draft=false --notes-file docs/RELEASE_NOTES_0.1.0.md
+          gh release view "$TAG" --json url,assets
