@@ -8,8 +8,7 @@ Engine::Engine() { reset(); }
 Engine::~Engine() = default;
 void Engine::reset()
 {
-    scopeIndex = scopeDecimation = 0;
-    scopeBuffer.fill(0);
+    scopeCapture.reset(sampleRate);
     for (unsigned ch = 0; ch < 2; ++ch)
         filters[ch].reset((unsigned)patch.fmd.seed.value, ch);
     lastSeed = (int)patch.fmd.seed.value;
@@ -102,20 +101,12 @@ void Engine::process(const clap_output_events_t *q, const float *const *input, u
         }
         output[ch][0] = (float)value;
     }
-    if (isEditorAttached.load(std::memory_order_relaxed))
+    // Display-only capture reads the left output, as the original Flower Child did.
+    // It consumes every host sample; only completed display frames are rate limited.
+    if (isEditorAttached.load(std::memory_order_relaxed) &&
+        scopeCapture.push(output[0][0], scopeFrame))
     {
-        if (++scopeDecimation >= std::max(1u, (unsigned)(sampleRate / 7680.)))
-        {
-            scopeDecimation = 0;
-            scopeBuffer[scopeIndex++] = .5f * (output[0][0] + output[1][0]);
-            if (scopeIndex == scopeBuffer.size())
-            {
-                AudioToUIMsg message{AudioToUIMsg::SCOPE};
-                std::copy(scopeBuffer.begin(), scopeBuffer.end(), message.scope);
-                audioToUi.push(message);
-                scopeIndex = 0;
-            }
-        }
+        scopeToUi.push(scopeFrame);
     }
 }
 void Engine::processUIQueue(const clap_output_events_t *outq)
@@ -267,6 +258,7 @@ void Engine::processUIQueue(const clap_output_events_t *outq)
         {
             const bool attached = uiM->paramId != 0;
             isEditorAttached.store(attached, std::memory_order_relaxed);
+            scopeCapture.reset(sampleRate);
             if (attached)
             {
                 onMainRescanInfo = true;

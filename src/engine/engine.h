@@ -23,6 +23,8 @@
 #include "filter-bank.h"
 #include "soft-clipper.h"
 #include "envelope-follower.h"
+#include "engine/waveform-capture.h"
+#include "engine/scope-frames.h"
 
 namespace soundemote::fmd
 {
@@ -67,13 +69,11 @@ struct Engine
             SET_PATCH_NAME,
             SET_PATCH_DIRTY_STATE,
             DO_PARAM_RESCAN,
-            SEND_SAMPLE_RATE,
-            SCOPE
+            SEND_SAMPLE_RATE
         } action;
         uint32_t paramId{0};
         float value{0}, value2{0};
         const char *patchNamePointer{0};
-        float scope[128]{};
     };
     struct MainToAudioMsg
     {
@@ -99,6 +99,7 @@ struct Engine
     };
     using audioToUIQueue_t = sst::cpputils::SimpleRingBuffer<AudioToUIMsg, 1024>;
     using mainToAudioQueue_T = sst::cpputils::SimpleRingBuffer<MainToAudioMsg, 1024 * 64>;
+    ScopeFrames scopeToUi;
     audioToUIQueue_t audioToUi;
     mainToAudioQueue_T mainToAudio;
     std::atomic<bool> doFullRefresh{false};
@@ -141,8 +142,8 @@ struct Engine
 
     sst::cpputils::active_set_overlay<Param> paramLagSet;
 
-    std::array<float, 128> scopeBuffer{};
-    unsigned scopeIndex = 0, scopeDecimation = 0;
+    WaveformCapture scopeCapture;
+    WaveformCapture::Frame scopeFrame{};
 
     const clap_host_t *clapHost{nullptr};
 };

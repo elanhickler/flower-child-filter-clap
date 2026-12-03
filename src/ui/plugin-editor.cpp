@@ -40,8 +40,8 @@ struct IdleTimer : juce::Timer
 };
 
 PluginEditor::PluginEditor(Engine::audioToUIQueue_t &atou, Engine::mainToAudioQueue_T &utoa,
-                           const clap_host_t *h)
-    : jcmp::WindowPanel(true), audioToUI(atou), mainToAudio(utoa), clapHost(h)
+                           const clap_host_t *h, ScopeFrames &scope)
+    : jcmp::WindowPanel(true), scopeFrames(scope), audioToUI(atou), mainToAudio(utoa), clapHost(h)
 {
     setTitle("Filters of Mass Destruction");
     setAccessible(true);
@@ -108,17 +108,21 @@ PluginEditor::~PluginEditor()
 
 void PluginEditor::idle()
 {
+    ScopeFrames::Frame frame{}, latest{};
+    bool haveFrame = false;
+    for (unsigned read = 0; read < 8 && scopeFrames.pop(frame); ++read)
+    {
+        latest = frame;
+        haveFrame = true;
+    }
+    if (haveFrame && mainPanel)
+        mainPanel->pushScope(latest.data());
     auto aum = audioToUI.pop();
     while (aum.has_value())
     {
         if (aum->action == Engine::AudioToUIMsg::UPDATE_PARAM)
         {
             setAndSendParamValue(aum->paramId, aum->value, false);
-        }
-        else if (aum->action == Engine::AudioToUIMsg::SCOPE)
-        {
-            if (mainPanel)
-                mainPanel->pushScope(aum->scope);
         }
         else if (aum->action == Engine::AudioToUIMsg::SET_PATCH_NAME)
         {

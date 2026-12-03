@@ -28,7 +28,11 @@ and bipolar Depth. Detection links the stereo peak, avoiding cancellation from
 opposite-polarity channels. Attack/Decay are exponential time constants.
 
 The original 640 x 384 Flower Child panel, artwork, rotary controls, fonts,
-central scope and editable parameter readout have been restored. New soft-clip
+central scope and editable parameter readout have been restored.
+The scope is now a minimal woscope-derived OpenGL time waveform with Gaussian
+beam rendering and Flower Child's filtered zero-crossing locking. It reads
+every left-output sample; a bounded display queue drops frames if the UI
+stalls. See [scope implementation and GPU validation](docs/WOSCOPE_PORT.md). New soft-clip
 settings, ADAA modes and noise seed live in the burger menu.
 
 All controls support host automation and state recall. Use the burger menu

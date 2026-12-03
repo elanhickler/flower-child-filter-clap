@@ -35,7 +35,7 @@ class ScopeProof final : public juce::JUCEApplication, private juce::Timer
         window =
             std::make_unique<juce::DocumentWindow>("Scope proof", juce::Colours::black, 0, true);
         createEditor();
-        window->setTopLeftPosition(80,80);
+        window->setTopLeftPosition(80, 80);
         window->setVisible(true);
         startTimer(50);
     }
@@ -46,8 +46,8 @@ class ScopeProof final : public juce::JUCEApplication, private juce::Timer
             window->clearContentComponent();
             editor.reset();
         }
-        editor = std::make_unique<soundemote::fmd::ui::PluginEditor>(engine->audioToUi,
-                                                                     engine->mainToAudio, &host);
+        editor = std::make_unique<soundemote::fmd::ui::PluginEditor>(
+            engine->audioToUi, engine->mainToAudio, &host, engine->scopeToUi);
         editor->zoomFactor = 1;
         editor->setSize(640, 384);
         window->setContentNonOwned(editor.get(), true);
@@ -86,14 +86,21 @@ class ScopeProof final : public juce::JUCEApplication, private juce::Timer
             return;
         clap_output_events_t events{nullptr, [](const clap_output_events_t *,
                                                 const clap_event_header_t *) { return true; }};
-        for (int i = 0; i < 4096; ++i)
+        for (int i = 0; i < 16384; ++i)
         {
             float x =
                 .3f * std::sin((float)i * juce::MathConstants<float>::twoPi * 440.f / 48000.f);
             const float *input[]{&x, &x};
             engine->process(&events, input, 2, 1);
+            if (i % 512 == 0)
+                editor->idle();
         }
         editor->idle();
+        if (!engine->scopeCapture.isLocked())
+        {
+            finish(8, "Waveform lock was not acquired");
+            return;
+        }
         auto beam = scope.captureFrame(2.f);
         if (!beam.isValid())
         {
@@ -124,7 +131,10 @@ class ScopeProof final : public juce::JUCEApplication, private juce::Timer
         if (stage == 0)
         {
             auto image = editor->createComponentSnapshot(editor->getLocalBounds(), true, 2.f);
-            { juce::Graphics graphics(image); graphics.drawImageAt(beam,238*2,113*2); }
+            {
+                juce::Graphics graphics(image);
+                graphics.drawImageAt(beam, 238 * 2, 113 * 2);
+            }
             auto file = juce::File::getCurrentWorkingDirectory().getChildFile(outputPath);
             auto stream = file.createOutputStream();
             if (!stream)

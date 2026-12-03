@@ -34,12 +34,13 @@ struct PluginEditor : jcmp::WindowPanel
 {
     Patch patchCopy;
 
+    ScopeFrames &scopeFrames;
     Engine::audioToUIQueue_t &audioToUI;
     Engine::mainToAudioQueue_T &mainToAudio;
     const clap_host_t *clapHost{nullptr};
 
     PluginEditor(Engine::audioToUIQueue_t &atou, Engine::mainToAudioQueue_T &utoa,
-                 const clap_host_t *ch);
+                 const clap_host_t *ch, ScopeFrames &scope);
     virtual ~PluginEditor();
 
     std::unique_ptr<sst::jucegui::style::LookAndFeelManager> lnf;

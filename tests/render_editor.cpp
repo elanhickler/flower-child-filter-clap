@@ -20,8 +20,8 @@ int main(int argc, char **argv)
     auto engine = std::make_unique<soundemote::fmd::Engine>();
     engine->clapHost = &host;
     engine->setSampleRate(48000);
-    auto editor = std::make_unique<soundemote::fmd::ui::PluginEditor>(engine->audioToUi,
-                                                                      engine->mainToAudio, &host);
+    auto editor = std::make_unique<soundemote::fmd::ui::PluginEditor>(
+        engine->audioToUi, engine->mainToAudio, &host, engine->scopeToUi);
     editor->zoomFactor = 1;
     editor->setSize(640, 384);
     clap_output_events_t events{
@@ -54,5 +54,5 @@ int main(int argc, char **argv)
     juce::PNGImageFormat png;
     if (!png.writeImageToStream(image, *stream))
         return 5;
-    std::cout << "Rendered original artwork editor at 2x without opening a window\n";
+    std::cout << "Rendered editor chrome only; use fmd-woscope-proof for the actual OpenGL beam\n";
 }

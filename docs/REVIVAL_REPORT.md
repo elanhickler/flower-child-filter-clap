@@ -86,3 +86,19 @@ uploading; it reuses those tested artifacts and preserves the tag.
 Release v0.1.0 is public with all three platform packages, full source archive,
 MD5/SHA256 manifests. Verified-artifact publish run 47082173919 passed. The
 release tag remains at 9d03ea9; subsequent main changes are release tooling/docs.
+
+## 0.1.1: actual OpenGL waveform scope
+
+The placeholder trace has been removed. A product-local 1D renderer ports the
+m1el/woscope Gaussian segment beam, with time on X, left output amplitude on Y,
+and no XY/Prettyscope feature set. The original Flower Child/RAPT filtered
+zero-crossing trigger now locks complete waveform cycles. Capture consumes
+full-rate samples and publishes through a bounded, nonblocking display queue.
+
+Windows CLAP/VST3/standalone builds pass. All nine DSP/capture/queue cases
+(13,826,035 assertions), the CLAP host suite, and actual OpenGL framebuffer
+proof pass locally. The GPU proof verifies time-domain span, silence, lock,
+1x/2x rendering and editor/context destruction/recreation. The preview is
+composited from JUCE panel pixels and an actual GL framebuffer readback.
+See WOSCOPE_PORT.md for implementation boundaries, source/license references,
+and repeatable validation commands.

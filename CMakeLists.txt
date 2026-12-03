@@ -5,10 +5,10 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET 10.15 CACHE STRING "Build for 10.14")
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-project(filters-of-mass-destruction-clap VERSION 0.1.0 LANGUAGES C CXX)
+project(filters-of-mass-destruction-clap VERSION 0.1.1 LANGUAGES C CXX)
 set(PRODUCT_NAME "Filters of Mass Destruction")
 # Keep host descriptor and wrapper bundle versions in sync.
-set(PRODUCT_VERSION "0.1.0")
+set(PRODUCT_VERSION "0.1.1")
 
 
 option(USE_SANITIZER "Build and link with ASAN" FALSE)

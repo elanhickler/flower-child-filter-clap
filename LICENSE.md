@@ -64,3 +64,14 @@ SOFTWARE.
 Original embedded fonts: Roboto (Apache 2.0), Teko and Share Tech Mono
 (SIL Open Font License 1.1). Full texts and embedded-font notices are in
 `docs/font-licenses/`. Original artwork is retained from the Soundemote module.
+
+## Minimal OpenGL waveform scope
+
+The Gaussian beam shaders are adapted from m1el/woscope (Igor Null and Chad von
+Nau), MIT. Full notice: docs/third-party/WOSCOPE-LICENSE.txt; original shaders
+are retained in reference/woscope. The waveform trigger adapts RAPT's
+rsScopeScreenScanner (Robin Schmidt), used by the original Flower Child.
+Its open-source terms are retained in docs/third-party/RS-MET-LICENSE.txt and
+reference/rsmet-scope-scanner; those upstream terms are not replaced by the
+Soundemote MIT notice above. The combined JUCE plugin follows its applicable
+open-source licensing terms.

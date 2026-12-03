@@ -121,3 +121,84 @@ TEST_CASE("Waveform beam uses time on X and finite amplitude on Y")
     soundemote::fmd::ui::buildWaveformBeam({}, 164, 122, vertices);
     REQUIRE(vertices.empty());
 }
+
+#include "../src/engine/waveform-capture.h"
+TEST_CASE("Legacy filtered zero crossings lock the waveform across host rates")
+{
+    for (double rate : {22050., 44100., 48000., 96000., 192000.})
+    {
+        soundemote::fmd::WaveformCapture capture;
+        capture.reset(rate);
+        soundemote::fmd::WaveformCapture::Frame frame{}, previous{};
+        int frames = 0, compared = 0;
+        double maximumDifference = 0;
+        for (int i = 0; i < (int)(rate * .5); ++i)
+        {
+            float signal = .5f * (float)std::sin(i * 6.283185307179586 * 440. / rate + .37);
+            if (capture.push(signal, frame))
+            {
+                ++frames;
+                if (i > rate * .3)
+                {
+                    REQUIRE(capture.isLocked());
+                    if (compared)
+                        for (size_t p = 0; p < frame.size(); ++p)
+                            maximumDifference = std::max(maximumDifference,
+                                                         (double)std::abs(frame[p] - previous[p]));
+                    previous = frame;
+                    ++compared;
+                }
+            }
+        }
+        REQUIRE(frames >= 15);
+        REQUIRE(frames <= 31);
+        REQUIRE(compared >= 3);
+        REQUIRE(maximumDifference < .09);
+    }
+}
+TEST_CASE("Scope silence and rate changes cannot leave stale or non-finite frames")
+{
+    soundemote::fmd::WaveformCapture capture;
+    soundemote::fmd::WaveformCapture::Frame frame{};
+    for (int i = 0; i < 24000; ++i)
+        capture.push((float)std::sin(i * .05), frame);
+    int emitted = 0;
+    for (int i = 0; i < 48000; ++i)
+        if (capture.push(0, frame))
+            ++emitted;
+    REQUIRE(emitted > 0);
+    for (auto value : frame)
+        REQUIRE(value == 0);
+    capture.reset(192000);
+    emitted = 0;
+    for (int i = 0; i < 19200; ++i)
+        if (capture.push(i % 17 ? NAN : INFINITY, frame))
+            ++emitted;
+    REQUIRE(emitted > 0);
+    for (auto value : frame)
+        REQUIRE(std::isfinite(value));
+}
+
+#include "../src/engine/scope-frames.h"
+TEST_CASE("Full scope display queue drops frames without overwriting unread data")
+{
+    soundemote::fmd::ScopeFrames queue;
+    soundemote::fmd::ScopeFrames::Frame frame{}, read{};
+    for (int round = 0; round < 100; ++round)
+    {
+        for (int i = 0; i < 7; ++i)
+        {
+            frame.fill((float)(round * 7 + i));
+            REQUIRE(queue.push(frame));
+        }
+        frame.fill(-1);
+        REQUIRE_FALSE(queue.push(frame));
+        for (int i = 0; i < 7; ++i)
+        {
+            REQUIRE(queue.pop(read));
+            for (auto x : read)
+                REQUIRE(x == (float)(round * 7 + i));
+        }
+        REQUIRE_FALSE(queue.pop(read));
+    }
+}

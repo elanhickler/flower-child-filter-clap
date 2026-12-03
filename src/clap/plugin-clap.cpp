@@ -331,7 +331,7 @@ template <bool multiOut> struct FmdPlugin : public plugHelper_t, sst::clap_juce_
                 tail->changed(_host.host());
 
         auto res = std::make_unique<soundemote::fmd::ui::PluginEditor>(
-            engine->audioToUi, engine->mainToAudio, _host.host());
+            engine->audioToUi, engine->mainToAudio, _host.host(), engine->scopeToUi);
 
         juce::Component::SafePointer<soundemote::fmd::ui::PluginEditor> safeEd(res.get());
         res->onZoomChanged = [this, safeEd](auto)
