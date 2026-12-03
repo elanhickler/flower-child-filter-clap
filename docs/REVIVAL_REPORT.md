@@ -82,3 +82,7 @@ composite action's redundant tag rewrite was denied by GitHub. Future releases
 no longer rewrite an existing tag. A separate verified-artifact publisher
 checks all four platform build results and the exact tag/source SHA before
 uploading; it reuses those tested artifacts and preserves the tag.
+
+Release v0.1.0 is public with all three platform packages, full source archive,
+MD5/SHA256 manifests. Verified-artifact publish run 47082173919 passed. The
+release tag remains at 9d03ea9; subsequent main changes are release tooling/docs.

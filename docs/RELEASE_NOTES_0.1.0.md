@@ -7,7 +7,12 @@ Filters of Mass Destruction revives the complete Flower Child filter family as a
 - New clipper / ADAA settings and noise seed in the burger menu.
 - 20 automatable parameters, state recall, six presets, and a resizable editor.
 
-The attached Windows x64 package contains CLAP, VST3, and standalone builds. Windows Release builds, DSP regression tests, a binary CLAP host test, and a standalone UI inspection passed. macOS/Linux builds are handled by CI and are not claimed validated by the Windows test run.
+The packages contain CLAP, VST3, and standalone builds; macOS also includes AUv2.
+Windows, universal macOS, native Ubuntu 24.04, and Docker Ubuntu 20 release builds
+and DSP regressions passed. Windows binary CLAP-host tests passed. The restored
+editor was verified through an offline JUCE render fed by DSP scope snapshots;
+no interactive DAW listening session is claimed.
+
 
 This is an initial revival rather than bit-exact legacy compatibility. See README.md and docs/REVIVAL_REPORT.md for fidelity limits; old XML presets and legacy ADSR/MIDI routing are not imported.
 
