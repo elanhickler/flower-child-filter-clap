@@ -40,5 +40,6 @@ jobs:
           while IFS= read -r -d '' file; do
             gh release upload "$TAG" "$file" --clobber
           done < <(find artifacts -type f -print0)
-          gh release edit "$TAG" --draft=false --notes-file docs/RELEASE_NOTES_0.1.0.md
+          notes_file="docs/RELEASE_NOTES_${TAG#v}.md"
+          gh release edit "$TAG" --draft=false --notes-file "$notes_file"
           gh release view "$TAG" --json url,assets
