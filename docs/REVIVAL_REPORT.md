@@ -68,3 +68,11 @@ The initial release includes tested Windows artifacts; other platforms depend on
 - Sabrina Reverb CLAP template and its pinned upstream submodules.
 - soemdsp-sandbox observed HEAD: `585b5e178b6bc35e01987802b19837c0dd1357c8` (working-copy sources inspected).
 - sabrina-reverb-clap observed HEAD: `8da83ea4378b0486fb78e80ad3cc5a78a42406eb` (working-copy sources inspected).
+
+## Final release validation
+
+Tag v0.1.0 / source 9d03ea9: Windows, universal macOS, native Ubuntu 24.04,
+and Docker Ubuntu 20 builds passed. The first upload attempt expected an
+existing release; a release entry was created and only the upload job retried.
+Future tags use the template's fresh-release setting. The original panel and
+burger-menu settings are included in all platform packages.

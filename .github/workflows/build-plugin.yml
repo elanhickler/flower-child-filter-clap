@@ -164,6 +164,6 @@ jobs:
         uses: surge-synthesizer/sst-githubactions/upload-to-release@main
         with:
           tag: ${{ github.ref_name }}
-          reuse_tag: true
+          reuse_tag: false
           create_tag: true
           token: ${{ secrets.GITHUB_TOKEN }}
