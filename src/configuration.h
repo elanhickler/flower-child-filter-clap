@@ -1,10 +1,10 @@
 /*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
+ * Filters of Mass Destruction â€” Soundemote
+ * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_SABRINA_CONFIGURATION_H
-#define SOUNDEMOTE_SABRINA_CONFIGURATION_H
+#ifndef SOUNDEMOTE_FMD_CONFIGURATION_H
+#define SOUNDEMOTE_FMD_CONFIGURATION_H
 
 #include <stddef.h>
 #include <cstdint>
@@ -14,14 +14,14 @@
 #include "sst/plugininfra/version_information.h"
 #include <fmt/core.h>
 
-namespace soundemote::sabrina
+namespace soundemote::fmd
 {
 
-static constexpr size_t blockSize{8};
+static constexpr size_t blockSize{1};
 
 extern int debugLevel;
 
-} // namespace soundemote::sabrina
+} // namespace soundemote::fmd
 
 inline std::string fileTrunc(const std::string &f)
 {

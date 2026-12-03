@@ -5,24 +5,15 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET 10.15 CACHE STRING "Build for 10.14")
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# TODO Remove This before we ship non beta version. Remember
-# the AU rescans only when versions change even if binaries are
-# different.
-string(TIMESTAMP DAY_OF_YEAR "%j")
-string(TIMESTAMP YEAR "%Y")
-math(EXPR PART0 "${YEAR}-2025 + 5")
-math(EXPR PART1 "${DAY_OF_YEAR} + 1")
-
-project(sabrina-reverb-clap VERSION 0.${PART0}.${PART1} LANGUAGES C CXX)
-set(PRODUCT_NAME "Sabrina Reverb")
-# User-facing version (right-click menu and CLAP descriptor). The project()
-# VERSION above changes every day so AU rescans; it is not this number.
-set(PRODUCT_VERSION "0.1.6")
+project(filters-of-mass-destruction-clap VERSION 0.1.0 LANGUAGES C CXX)
+set(PRODUCT_NAME "Filters of Mass Destruction")
+# Keep host descriptor and wrapper bundle versions in sync.
+set(PRODUCT_VERSION "0.1.0")
 
 
 option(USE_SANITIZER "Build and link with ASAN" FALSE)
-option(COPY_AFTER_BUILD "Will copy after build" TRUE)
-option(BUILD_SINGLE_ONLY "Only build the one plugin - no seven sines out" FALSE)
+option(COPY_AFTER_BUILD "Will copy after build" FALSE)
+option(BUILD_SINGLE_ONLY "Build the single effect descriptor" TRUE)
 
 include(cmake/compile-options.cmake)
 
@@ -35,7 +26,8 @@ if (EXISTS "${_sst_ud}")
             "v.type = (enum UserDefaultValue::ValueType)vt;"
             "v.type = static_cast<typename UserDefaultValue::ValueType>(vt);"
             _sst_ud_txt "${_sst_ud_txt}")
-        file(WRITE "${_sst_ud}" "${_sst_ud_txt}")
+        file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/compat/sst/plugininfra")
+        file(WRITE "${CMAKE_BINARY_DIR}/compat/sst/plugininfra/userdefaults.h" "${_sst_ud_txt}")
     endif()
 endif()
 
@@ -47,12 +39,12 @@ message(STATUS "DISPLAY_VERSION=${GIT_IMPLIED_DISPLAY_VERSION}; COMMIT_HASH=${GI
 
 include(cmake/CmakeRC.cmake)
 file(GLOB_RECURSE PATCHES  "resources/factory_patches/*.sxsnp")
-cmrc_add_resource_library(${PROJECT_NAME}-patches NAMESPACE sabrina_patches ${PATCHES})
+cmrc_add_resource_library(${PROJECT_NAME}-patches NAMESPACE fmd_patches ${PATCHES})
 
 set(JUCE_PATH "${CMAKE_SOURCE_DIR}/libs/JUCE")
 add_subdirectory(libs)
 
-# soemdsp (Parameter / SmootherManager / DirtyUpdater / delay::Reverb)
+# Standalone vendored filter DSP
 include(cmake/soemdsp.cmake)
 
 add_library(${PROJECT_NAME}-impl STATIC
@@ -61,7 +53,7 @@ add_library(${PROJECT_NAME}-impl STATIC
 
         src/ui/plugin-editor.cpp
         src/ui/main-panel.cpp
-        src/ui/sabrina-face.cpp
+        src/ui/fmd-face.cpp
 
         src/presets/preset-manager.cpp
 
@@ -69,11 +61,11 @@ add_library(${PROJECT_NAME}-impl STATIC
         src/engine/patch.cpp
 
 )
+target_include_directories(${PROJECT_NAME}-impl BEFORE PRIVATE "${CMAKE_BINARY_DIR}/compat")
 target_include_directories(${PROJECT_NAME}-impl PUBLIC
         src
-        "${SOEMDSP_ROOT}/include"
 )
-# soemdsp plugin Parameter headers need C++20 (std::source_location).
+# Build the plugin with C++20.
 set_target_properties(${PROJECT_NAME}-impl PROPERTIES
         CXX_STANDARD 20
         CXX_STANDARD_REQUIRED ON
@@ -82,7 +74,7 @@ set_target_properties(${PROJECT_NAME}-impl PROPERTIES
 target_compile_definitions(${PROJECT_NAME}-impl PRIVATE
         PRODUCT_NAME="${PRODUCT_NAME}"
         PRODUCT_VERSION="${PRODUCT_VERSION}"
-        PATCH_EXTENSION=".sabrina"
+        PATCH_EXTENSION=".fmd"
 )
 
 if (${BUILD_SINGLE_ONLY})
@@ -112,10 +104,7 @@ target_link_libraries(${PROJECT_NAME}-impl PRIVATE
         sst-plugininfra::patchbase
         sst-plugininfra::version_information
         sst::clap_juce_shim sst::clap_juce_shim_headers
-        juce::juce_opengl
-        soemdsp::sabrina
-        soemdsp::plugin_support
-        magic_enum::magic_enum
+        soemdsp::fmd
         ${PROJECT_NAME}-patches
 )
 
@@ -127,7 +116,7 @@ make_clapfirst_plugins(
 
         ENTRY_SOURCE src/clap/plugin-clap-entry.cpp
 
-        BUNDLE_IDENTIFER "org.soundemote.sabrina-reverb"
+        BUNDLE_IDENTIFER "org.soundemote.filters-of-mass-destruction"
         BUNDLE_VERSION ${PROJECT_VERSION}
 
         COPY_AFTER_BUILD ${COPY_AFTER_BUILD}
@@ -140,7 +129,7 @@ make_clapfirst_plugins(
         #   target-postfix output-name clap-id
         # This allows you to make multiple standalones from a multi-plugin clap
         STANDALONE_CONFIGURATIONS
-            standalone "${PRODUCT_NAME}" "org.soundemote.sabrina-reverb"
+            standalone "${PRODUCT_NAME}" "org.soundemote.filters-of-mass-destruction"
 
         # STANDALONE_MACOS_ICON "${CMAKE_SOURCE_DIR}/resources/mac_installer/Icon.icns"
 )

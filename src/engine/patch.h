@@ -1,11 +1,11 @@
 /*
- * Sabrina Reverb — based on SideQuest Starting Point
+ * Filters of Mass Destruction â€” based on SideQuest Starting Point
  *
  * Parameter surface matches soemdsp-sandbox reverbEffect
  * (public/node-graph-module-definitions.js).
  *
  * Copyright 2024-2025, Paul Walker and Various authors, as described in the github
- * transaction log. Soundemote adaptations for Sabrina Reverb.
+ * transaction log. Soundemote adaptations for Filters of Mass Destruction.
  *
  * This source repo is released under the MIT license, but has
  * GPL3 dependencies, as such the combined work will be
@@ -14,8 +14,8 @@
  * The source code and license are at https://github.com/baconpaul/sidequest-startingpoint
  */
 
-#ifndef SOUNDEMOTE_SABRINA_ENGINE_PATCH_H
-#define SOUNDEMOTE_SABRINA_ENGINE_PATCH_H
+#ifndef SOUNDEMOTE_FMD_ENGINE_PATCH_H
+#define SOUNDEMOTE_FMD_ENGINE_PATCH_H
 
 #include <vector>
 #include <array>
@@ -29,7 +29,7 @@
 #include "sst/basic-blocks/dsp/Lag.h"
 #include "sst/plugininfra/patch-support/patch_base.h"
 
-namespace soundemote::sabrina
+namespace soundemote::fmd
 {
 namespace scpu = sst::cpputils;
 namespace pats = sst::plugininfra::patch_support;
@@ -64,8 +64,8 @@ struct Param : pats::ParamBase, sst::cpputils::active_set_overlay<Param>::partic
 
 struct Patch : pats::PatchBase<Patch, Param>
 {
-    static constexpr uint32_t patchVersion{2};
-    static constexpr const char *id{"org.soundemote.sabrina-reverb"};
+    static constexpr uint32_t patchVersion{1};
+    static constexpr const char *id{"org.soundemote.filters-of-mass-destruction"};
 
     static constexpr uint32_t floatFlags{CLAP_PARAM_IS_AUTOMATABLE};
     static constexpr uint32_t boolFlags{CLAP_PARAM_IS_AUTOMATABLE | CLAP_PARAM_IS_STEPPED};
@@ -98,7 +98,7 @@ struct Patch : pats::PatchBase<Patch, Param>
     {
         auto pushParams = [this](auto &from) { this->pushMultipleParams(from.params()); };
 
-        pushParams(sabrina);
+        pushParams(fmd);
 
         std::sort(params.begin(), params.end(),
                   [](const Param *a, const Param *b)
@@ -119,86 +119,188 @@ struct Patch : pats::PatchBase<Patch, Param>
                   });
     }
 
-    // Host-facing params = soemdsp-sandbox reverbEffect keys.
-    struct SabrinaNode
+    struct FmdNode
     {
-        static constexpr uint32_t idBase{500};
-
-        SabrinaNode()
-            : mix(floatMd()
-                      .asPercent()
-                      .withDefault(0.43f)
+        Param frequency{floatMd()
+                            .withRange(0, 1)
+                            .withDefault(0.6f)
+                            .withName("Frequency")
+                            .withGroupName("Main")
+                            .withID(500)
+                            .withDimensionlessFormatting()};
+        Param resonance{floatMd()
+                            .withRange(0, 1)
+                            .withDefault(0.25f)
+                            .withName("Resonance")
+                            .withGroupName("Main")
+                            .withID(501)
+                            .withDimensionlessFormatting()};
+        Param chaos{floatMd()
+                        .withRange(0, 1)
+                        .withDefault(0.f)
+                        .withName("Chaos")
+                        .withGroupName("Main")
+                        .withID(502)
+                        .withDimensionlessFormatting()};
+        Param drive{floatMd()
+                        .withRange(0, 10)
+                        .withDefault(1.f)
+                        .withName("Drive")
+                        .withGroupName("Main")
+                        .withID(503)
+                        .withDimensionlessFormatting()};
+        Param mix{floatMd()
+                      .withRange(0, 1)
+                      .withDefault(1.f)
                       .withName("Mix")
                       .withGroupName("Main")
-                      .withID(id(0))),
-              diffusionSize(unit01(0.35f)
-                                .withName("Diffusion Size")
-                                .withGroupName("Diffusion")
-                                .withID(id(1))),
-              diffusionAmount(unit01(0.70f)
-                                  .withName("Diffusion Amount")
-                                  .withGroupName("Diffusion")
-                                  .withID(id(2))),
-              delaySize(unit01(0.02f)
-                            .withName("Delay Time")
-                            .withGroupName("Echo")
-                            .withID(id(3))),
-              recycle(unit01(0.70f)
-                          .withName("Recycle")
-                          .withGroupName("Echo")
-                          .withID(id(4))),
-              lfoAmplitude(unit01(0.07f)
-                               .withName("Mod(~)Amp")
-                               .withGroupName("Mod")
-                               .withID(id(5))),
-              lfoBaseSpeed(unit01(0.83f)
-                               .withName("Mod(~)Speed")
-                               .withGroupName("Mod")
-                               .withID(id(6))),
-              lfoVariation(unit01(0.001f)
-                               .withName("Mod(~)Vary")
-                               .withGroupName("Mod")
-                               .withID(id(7))),
-              lfoStyle(intMd()
-                           .withRange(0, 1)
-                           .withDefault(0)
-                           .withUnorderedMapFormatting({{0, "Parabol"}, {1, "FBM"}})
-                           .withName("Mod(~)Style")
-                           .withGroupName("Mod")
-                           .withID(id(8))),
-              seed(intMd()
-                       .withRange(0, 16777215)
-                       .withDefault(0)
-                       .withName("Seed")
-                       .withGroupName("Mod")
-                       .withID(id(9))),
-              amplitude(unit01(1.f)
-                            .withName("Amplitude")
+                      .withID(504)
+                      .withDimensionlessFormatting()};
+        Param amplitude{floatMd()
+                            .withRange(0, 2)
+                            .withDefault(0.8f)
+                            .withName("Output")
                             .withGroupName("Main")
-                            .withID(id(10)))
-        {
-        }
-
-        std::string name() const { return "Sabrina"; }
-        uint32_t id(int f) const { return idBase + f; }
-
-        Param mix, diffusionSize, diffusionAmount, delaySize, recycle, lfoAmplitude, lfoBaseSpeed,
-            lfoVariation, lfoStyle, seed, amplitude;
-
+                            .withID(505)
+                            .withDimensionlessFormatting()};
+        Param mode{intMd()
+                       .withRange(0, 26)
+                       .withDefault(0)
+                       .withName("Filter")
+                       .withGroupName("Main")
+                       .withID(506)
+                       .withUnorderedMapFormatting({{0, "Flower Child Clean"},
+                                                    {1, "Flower Child Dirty"},
+                                                    {2, "Flower Child Hard"},
+                                                    {3, "Flower Child Downsampled"},
+                                                    {4, "Human BP6"},
+                                                    {5, "Human LP6"},
+                                                    {6, "Human LP12"},
+                                                    {7, "Yellowjacket BP"},
+                                                    {8, "SuperLove LP18"},
+                                                    {9, "SuperLove LP24"},
+                                                    {10, "SuperLove HP6"},
+                                                    {11, "SuperLove BP6"},
+                                                    {12, "Chaotic Phase Locking"},
+                                                    {13, "Sinusoid Resonator"},
+                                                    {14, "Triangle Resonator"},
+                                                    {15, "Sawtooth Resonator"},
+                                                    {16, "RS-MET LP6"},
+                                                    {17, "RS-MET LP12"},
+                                                    {18, "RS-MET LP18"},
+                                                    {19, "RS-MET LP24"},
+                                                    {20, "RS-MET HP6"},
+                                                    {21, "RS-MET HP12"},
+                                                    {22, "RS-MET HP18"},
+                                                    {23, "RS-MET HP24"},
+                                                    {24, "RS-MET BP6"},
+                                                    {25, "RS-MET BP12"},
+                                                    {26, "Bypass"}})};
+        Param seed{intMd()
+                       .withRange(0, 16777215)
+                       .withDefault(0.f)
+                       .withName("Seed")
+                       .withGroupName("Main")
+                       .withID(507)
+                       .withDimensionlessFormatting()};
+        Param clipDrive{floatMd()
+                            .withRange(0, 8)
+                            .withDefault(1)
+                            .withName("Clip Drive")
+                            .withGroupName("Main")
+                            .withID(508)
+                            .withDimensionlessFormatting()};
+        Param threshold{floatMd()
+                            .withRange(0, 1)
+                            .withDefault(0)
+                            .withName("Clip Threshold")
+                            .withGroupName("Main")
+                            .withID(509)
+                            .withDimensionlessFormatting()};
+        Param knee{floatMd()
+                       .withRange(0, 1)
+                       .withDefault(1)
+                       .withName("Clip Knee")
+                       .withGroupName("Main")
+                       .withID(510)
+                       .withDimensionlessFormatting()};
+        Param aa{intMd()
+                     .withRange(0, 3)
+                     .withDefault(3)
+                     .withName("Soft Clip AA")
+                     .withGroupName("Main")
+                     .withID(511)
+                     .withUnorderedMapFormatting(
+                         {{0, "Bypass"}, {1, "Off"}, {2, "ADAA 1"}, {3, "ADAA 2"}})};
+        Param freqAttack{floatMd()
+                             .withRange(0, 10)
+                             .withDefault(0.01)
+                             .withName("Cutoff Attack")
+                             .withGroupName("Cutoff Envelope")
+                             .withID(512)
+                             .withDimensionlessFormatting()};
+        Param freqHold{floatMd()
+                           .withRange(0, 10)
+                           .withDefault(0)
+                           .withName("Cutoff Hold")
+                           .withGroupName("Cutoff Envelope")
+                           .withID(513)
+                           .withDimensionlessFormatting()};
+        Param freqDecay{floatMd()
+                            .withRange(0, 10)
+                            .withDefault(0.1)
+                            .withName("Cutoff Decay")
+                            .withGroupName("Cutoff Envelope")
+                            .withID(514)
+                            .withDimensionlessFormatting()};
+        Param freqDepth{floatMd()
+                            .withRange(-1, 1)
+                            .withDefault(0)
+                            .withName("Cutoff Depth")
+                            .withGroupName("Cutoff Envelope")
+                            .withID(515)
+                            .withDimensionlessFormatting()};
+        Param ampAttack{floatMd()
+                            .withRange(0, 10)
+                            .withDefault(0.01)
+                            .withName("Amp Attack")
+                            .withGroupName("Amp Envelope")
+                            .withID(516)
+                            .withDimensionlessFormatting()};
+        Param ampHold{floatMd()
+                          .withRange(0, 10)
+                          .withDefault(0)
+                          .withName("Amp Hold")
+                          .withGroupName("Amp Envelope")
+                          .withID(517)
+                          .withDimensionlessFormatting()};
+        Param ampDecay{floatMd()
+                           .withRange(0, 10)
+                           .withDefault(0.1)
+                           .withName("Amp Decay")
+                           .withGroupName("Amp Envelope")
+                           .withID(518)
+                           .withDimensionlessFormatting()};
+        Param ampDepth{floatMd()
+                           .withRange(-1, 1)
+                           .withDefault(0)
+                           .withName("Amp Depth")
+                           .withGroupName("Amp Envelope")
+                           .withID(519)
+                           .withDimensionlessFormatting()};
         std::vector<Param *> params()
         {
-            return {&mix,          &diffusionSize, &diffusionAmount, &delaySize, &recycle,
-                    &lfoAmplitude, &lfoBaseSpeed,  &lfoVariation,    &lfoStyle,  &seed,
-                    &amplitude};
+            return {&frequency, &resonance, &chaos,     &drive,   &mix,      &amplitude,  &mode,
+                    &seed,      &clipDrive, &threshold, &knee,    &aa,       &freqAttack, &freqHold,
+                    &freqDecay, &freqDepth, &ampAttack, &ampHold, &ampDecay, &ampDepth};
         }
     };
-
-    SabrinaNode sabrina;
+    FmdNode fmd;
 
     char name[256]{"Init"};
 
     float migrateParamValueFromVersion(Param *p, float value, uint32_t version);
     void migratePatchFromVersion(uint32_t version);
 };
-} // namespace soundemote::sabrina
+} // namespace soundemote::fmd
 #endif // PATCH_H

@@ -1,10 +1,10 @@
 /*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
+ * Filters of Mass Destruction â€” Soundemote
+ * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_SABRINA_ENGINE_ENGINE_H
-#define SOUNDEMOTE_SABRINA_ENGINE_ENGINE_H
+#ifndef SOUNDEMOTE_FMD_ENGINE_ENGINE_H
+#define SOUNDEMOTE_FMD_ENGINE_ENGINE_H
 
 #include <memory>
 #include <array>
@@ -20,10 +20,11 @@
 #include "configuration.h"
 #include "engine/patch.h"
 #include "sst/basic-blocks/dsp/LagCollection.h"
-#include "engine/sabrina-api.h"
-#include "engine/soem-params.h"
+#include "filter-bank.h"
+#include "soft-clipper.h"
+#include "envelope-follower.h"
 
-namespace soundemote::sabrina
+namespace soundemote::fmd
 {
 struct Engine
 {
@@ -31,9 +32,12 @@ struct Engine
 
     Patch patch;
 
-    int sabrinaHandle{0};
-    SabrinaSoemParams soem;
-    void syncSabrinaParamsFromPatch();
+    dsp::FilterBank filters[2];
+    dsp::SoftClipper clippers[2];
+    double dryHistory[2]{}, clipHistory[2]{};
+    dsp::EnvelopeFollower frequencyFollower, amplitudeFollower;
+    int lastSeed{-1};
+    void reset();
 
     Engine();
     ~Engine();
@@ -142,5 +146,5 @@ struct Engine
 
     const clap_host_t *clapHost{nullptr};
 };
-} // namespace soundemote::sabrina
+} // namespace soundemote::fmd
 #endif // SYNTH_H

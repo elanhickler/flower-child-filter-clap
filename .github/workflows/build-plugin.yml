@@ -11,9 +11,9 @@ on:
 
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  TARGET_NAME: sabrina-reverb-clap
-  PLUGIN_NAME: Sabrina Reverb
-  
+  TARGET_NAME: filters-of-mass-destruction-clap
+  PLUGIN_NAME: Filters of Mass Destruction
+
 defaults:
   run:
     shell: bash
@@ -61,11 +61,13 @@ jobs:
         run: |
           cmake -S . -B ./build ${{ matrix.cmake_args }} -DCMAKE_BUILD_TYPE=Release -DCOPY_AFTER_BUILD=FALSE -DGITHUB_ACTIONS_BUILD=TRUE
           cmake --build ./build --config Release --target ${TARGET_NAME}_all --parallel 3
+          cmake --build ./build --config Release --target ${TARGET_NAME}-tests --parallel 3
+          ctest --test-dir build/tests -C Release --output-on-failure -R flower-child-dsp
 
       - name: Configure pull request version
         if: github.event_name == 'pull_request'
         run: |
-          cmake -S . -B ./build ${{ matrix.cmake_args }} -DCMAKE_BUILD_TYPE=Debug -DCOPY_AFTER_BUILD=FALSE  -DGITHUB_ACTIONS_BUILD=TRUE 
+          cmake -S . -B ./build ${{ matrix.cmake_args }} -DCMAKE_BUILD_TYPE=Debug -DCOPY_AFTER_BUILD=FALSE  -DGITHUB_ACTIONS_BUILD=TRUE
 
       - name: Build pull request version
         if: github.event_name == 'pull_request'
@@ -76,13 +78,14 @@ jobs:
         if: github.event_name != 'pull_request' && runner.os == 'Windows'
         run: |
           mkdir -p build/inst
-          
+
           cp LICENSE.md build/${TARGET_NAME}_assets
           cp resources/ReadmeZip.txt build/${TARGET_NAME}_assets
+          cp -r resources/presets build/${TARGET_NAME}_assets/Presets
           pushd build/${TARGET_NAME}_assets
           ls -al
 
-          7z a -r ../inst/Sabrina-Reverb-windows.zip *
+          7z a -r ../inst/Filters-of-Mass-Destruction-windows.zip *
 
       - name: Make Mac zip
         if: github.event_name != 'pull_request' && runner.os == 'macOS'
@@ -90,8 +93,9 @@ jobs:
           mkdir -p build/inst
           cp LICENSE.md build/${TARGET_NAME}_assets
           cp resources/ReadmeZip.txt build/${TARGET_NAME}_assets
+          cp -r resources/presets build/${TARGET_NAME}_assets/Presets
           pushd build/${TARGET_NAME}_assets
-          zip -r ../inst/Sabrina-Reverb-macos.zip .
+          zip -r ../inst/Filters-of-Mass-Destruction-macos.zip .
 
       - name: Upload artifact
         if: github.event_name != 'pull_request' && runner.os != 'Linux'  # We get this through docker
@@ -128,10 +132,11 @@ jobs:
           mkdir -p build/inst
           cp LICENSE.md build/${TARGET_NAME}_assets
           cp resources/ReadmeZip.txt build/${TARGET_NAME}_assets
+          cp -r resources/presets build/${TARGET_NAME}_assets/Presets
           pushd build/${TARGET_NAME}_assets
           ls -al
 
-          tar cvzf ../inst/Sabrina-Reverb-linux.tgz .
+          tar cvzf ../inst/Filters-of-Mass-Destruction-linux.tgz .
 
       - name: Show Installer Directory
         run: |

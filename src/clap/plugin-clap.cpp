@@ -1,6 +1,6 @@
 /*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
+ * Filters of Mass Destruction â€” Soundemote
+ * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
 #include "configuration.h"
@@ -27,7 +27,7 @@
 
 #include <clapwrapper/vst3.h>
 
-namespace soundemote::sabrina
+namespace soundemote::fmd
 {
 
 extern const clap_plugin_descriptor *getDescriptor();
@@ -41,9 +41,9 @@ static constexpr clap::helpers::CheckingLevel checkLevel = clap::helpers::Checki
 
 using plugHelper_t = clap::helpers::Plugin<misLevel, checkLevel>;
 
-template <bool multiOut> struct SabrinaPlugin : public plugHelper_t, sst::clap_juce_shim::EditorProvider
+template <bool multiOut> struct FmdPlugin : public plugHelper_t, sst::clap_juce_shim::EditorProvider
 {
-    SabrinaPlugin(const clap_host *h) : plugHelper_t(getDescriptor(), h)
+    FmdPlugin(const clap_host *h) : plugHelper_t(getDescriptor(), h)
     {
         engine = std::make_unique<Engine>();
 
@@ -52,7 +52,7 @@ template <bool multiOut> struct SabrinaPlugin : public plugHelper_t, sst::clap_j
         clapJuceShim = std::make_unique<sst::clap_juce_shim::ClapJuceShim>(this);
         clapJuceShim->setResizable(true);
     }
-    virtual ~SabrinaPlugin() = default;
+    virtual ~FmdPlugin() = default;
 
     std::unique_ptr<Engine> engine;
     size_t blockPos{0};
@@ -61,6 +61,7 @@ template <bool multiOut> struct SabrinaPlugin : public plugHelper_t, sst::clap_j
     bool activate(double sampleRate, uint32_t minFrameCount,
                   uint32_t maxFrameCount) noexcept override
     {
+        blockPos = 0;
         engine->setSampleRate(sampleRate);
         return true;
     }
@@ -167,7 +168,8 @@ template <bool multiOut> struct SabrinaPlugin : public plugHelper_t, sst::clap_j
 
                 for (uint32_t channel = 0; channel < inputChannelCount; ++channel)
                 {
-                    input[channel] = mainInput->data32[channel] + s;
+                    input[channel] =
+                        mainInput->data32[channel] ? mainInput->data32[channel] + s : nullptr;
                 }
 
                 const uint32_t inputFrames =
@@ -201,6 +203,9 @@ template <bool multiOut> struct SabrinaPlugin : public plugHelper_t, sst::clap_j
         return CLAP_PROCESS_CONTINUE;
     }
 
+    bool implementsLatency() const noexcept override { return true; }
+    uint32_t latencyGet() const noexcept override { return 1; }
+
     bool implementsTail() const noexcept override { return true; }
     uint32_t tailGet() const noexcept override
     {
@@ -212,7 +217,11 @@ template <bool multiOut> struct SabrinaPlugin : public plugHelper_t, sst::clap_j
         return engine->isIdle() ? 0 : UINT32_MAX;
     }
 
-    void reset() noexcept override {}
+    void reset() noexcept override
+    {
+        blockPos = 0;
+        engine->setSampleRate(engine->sampleRate);
+    }
 
     bool handleEvent(const clap_event_header_t *nextEvent)
     {
@@ -321,10 +330,10 @@ template <bool multiOut> struct SabrinaPlugin : public plugHelper_t, sst::clap_j
             if (tail->changed)
                 tail->changed(_host.host());
 
-        auto res = std::make_unique<soundemote::sabrina::ui::PluginEditor>(
+        auto res = std::make_unique<soundemote::fmd::ui::PluginEditor>(
             engine->audioToUi, engine->mainToAudio, _host.host());
 
-        juce::Component::SafePointer<soundemote::sabrina::ui::PluginEditor> safeEd(res.get());
+        juce::Component::SafePointer<soundemote::fmd::ui::PluginEditor> safeEd(res.get());
         res->onZoomChanged = [this, safeEd](auto)
         {
             if (!safeEd)
@@ -390,19 +399,19 @@ const clap_plugin *makePlugin(const clap_host *h, bool multiOut)
 {
     if (multiOut)
     {
-        auto res = new soundemote::sabrina::clapimpl::SabrinaPlugin<true>(h);
+        auto res = new soundemote::fmd::clapimpl::FmdPlugin<true>(h);
         return res->clapPlugin();
     }
     else
     {
-        auto res = new soundemote::sabrina::clapimpl::SabrinaPlugin<false>(h);
+        auto res = new soundemote::fmd::clapimpl::FmdPlugin<false>(h);
         return res->clapPlugin();
     }
 }
-} // namespace soundemote::sabrina
+} // namespace soundemote::fmd
 
 namespace chlp = clap::helpers;
-namespace srclap = soundemote::sabrina::clapimpl;
+namespace srclap = soundemote::fmd::clapimpl;
 
 template class chlp::Plugin<srclap::misLevel, srclap::checkLevel>;
 template class chlp::HostProxy<srclap::misLevel, srclap::checkLevel>;

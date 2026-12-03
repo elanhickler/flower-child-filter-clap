@@ -1,6 +1,6 @@
 /*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
+ * Filters of Mass Destruction â€” Soundemote
+ * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
 #include "plugin-editor.h"
@@ -29,7 +29,7 @@
 #include "patch-data-bindings.h"
 #include "main-panel.h"
 
-namespace soundemote::sabrina::ui
+namespace soundemote::fmd::ui
 {
 
 struct IdleTimer : juce::Timer
@@ -43,7 +43,7 @@ PluginEditor::PluginEditor(Engine::audioToUIQueue_t &atou, Engine::mainToAudioQu
                            const clap_host_t *h)
     : jcmp::WindowPanel(true), audioToUI(atou), mainToAudio(utoa), clapHost(h)
 {
-    setTitle("Sabrina Reverb");
+    setTitle("Filters of Mass Destruction");
     setAccessible(true);
     sst::jucegui::style::StyleSheet::initializeStyleSheets([]() {});
 
@@ -63,11 +63,11 @@ PluginEditor::PluginEditor(Engine::audioToUIQueue_t &atou, Engine::mainToAudioQu
     toolTip = std::make_unique<jcmp::ToolTip>();
     addChildComponent(*toolTip);
 
-    auto userPath =
-        sst::plugininfra::paths::bestDocumentsVendorFolderPathFor("Soundemote", "SabrinaReverb");
-    defaultsProvider = std::make_unique<defaultsProvder_t>(
-        userPath, "SabrinaReverb", defaultName,
-        [](auto e, auto b) { SQLOG("[ERROR]" << e << " " << b); });
+    auto userPath = sst::plugininfra::paths::bestDocumentsVendorFolderPathFor(
+        "Soundemote", "FiltersOfMassDestruction");
+    defaultsProvider = std::make_unique<defaultsProvder_t>(userPath, "FiltersOfMassDestruction",
+                                                           defaultName, [](auto e, auto b)
+                                                           { SQLOG("[ERROR]" << e << " " << b); });
     setSkinFromDefaults();
 
     lnf = std::make_unique<sst::jucegui::style::LookAndFeelManager>(this);
@@ -108,19 +108,12 @@ PluginEditor::~PluginEditor()
 
 void PluginEditor::idle()
 {
-    float delayTimes[14]{};
-    bool haveDelayMod = false;
     auto aum = audioToUI.pop();
     while (aum.has_value())
     {
         if (aum->action == Engine::AudioToUIMsg::UPDATE_PARAM)
         {
             setAndSendParamValue(aum->paramId, aum->value, false);
-        }
-        else if (aum->action == Engine::AudioToUIMsg::DELAY_MOD)
-        {
-            std::memcpy(delayTimes, aum->delayTimes, sizeof(delayTimes));
-            haveDelayMod = true;
         }
         else if (aum->action == Engine::AudioToUIMsg::SET_PATCH_NAME)
         {
@@ -156,14 +149,9 @@ void PluginEditor::idle()
         }
         aum = audioToUI.pop();
     }
-    if (haveDelayMod && mainPanel && isShowing())
-        mainPanel->pushDelayTimes(delayTimes);
 }
 
-void PluginEditor::paint(juce::Graphics &g)
-{
-    g.fillAll(juce::Colour(0xff171a1f));
-}
+void PluginEditor::paint(juce::Graphics &g) { g.fillAll(juce::Colour(0xff171a1f)); }
 
 void PluginEditor::resized()
 {
@@ -426,7 +414,7 @@ void PluginEditor::setScreenSize(int titleHeights)
 namespace
 {
 constexpr const char *kPresetKind = "module-settings";
-constexpr const char *kPresetType = "reverbEffect";
+constexpr const char *kPresetType = "filtersOfMassDestruction";
 
 float jsonParamNumber(const juce::var &v, float fallback)
 {
@@ -435,10 +423,6 @@ float jsonParamNumber(const juce::var &v, float fallback)
     if (v.isString())
     {
         auto s = v.toString().trim().toLowerCase();
-        if (s == "parabol")
-            return 0.f;
-        if (s == "fbm")
-            return 1.f;
         return s.getFloatValue();
     }
     return (float)(double)v;
@@ -448,18 +432,27 @@ float jsonParamNumber(const juce::var &v, float fallback)
 juce::String PluginEditor::jsonPresetFromPatch() const
 {
     auto *params = new juce::DynamicObject();
-    const auto &s = patchCopy.sabrina;
+    const auto &s = patchCopy.fmd;
+    params->setProperty("frequency", s.frequency.value);
+    params->setProperty("resonance", s.resonance.value);
+    params->setProperty("chaos", s.chaos.value);
+    params->setProperty("drive", s.drive.value);
     params->setProperty("mix", s.mix.value);
-    params->setProperty("diffusionSize", s.diffusionSize.value);
-    params->setProperty("diffusionAmount", s.diffusionAmount.value);
-    params->setProperty("delaySize", s.delaySize.value);
-    params->setProperty("recycle", s.recycle.value);
-    params->setProperty("lfoAmplitude", s.lfoAmplitude.value);
-    params->setProperty("lfoBaseSpeed", s.lfoBaseSpeed.value);
-    params->setProperty("lfoVariation", s.lfoVariation.value);
-    params->setProperty("lfoStyle", (int)std::lround(s.lfoStyle.value));
-    params->setProperty("seed", (int)std::lround(s.seed.value));
     params->setProperty("amplitude", s.amplitude.value);
+    params->setProperty("mode", s.mode.value);
+    params->setProperty("clipDrive", s.clipDrive.value);
+    params->setProperty("threshold", s.threshold.value);
+    params->setProperty("knee", s.knee.value);
+    params->setProperty("aa", s.aa.value);
+    params->setProperty("freqAttack", s.freqAttack.value);
+    params->setProperty("freqHold", s.freqHold.value);
+    params->setProperty("freqDecay", s.freqDecay.value);
+    params->setProperty("freqDepth", s.freqDepth.value);
+    params->setProperty("ampAttack", s.ampAttack.value);
+    params->setProperty("ampHold", s.ampHold.value);
+    params->setProperty("ampDecay", s.ampDecay.value);
+    params->setProperty("ampDepth", s.ampDepth.value);
+    params->setProperty("seed", s.seed.value);
 
     auto *root = new juce::DynamicObject();
     root->setProperty("soundemote", kPresetKind);
@@ -480,30 +473,40 @@ bool PluginEditor::applyJsonPreset(const juce::String &text)
     if (parsed["soundemote"].toString() != kPresetKind)
         return false;
     const auto type = parsed["type"].toString();
-    if (type != kPresetType && type != "Sabrina Reverb")
+    if (type != kPresetType && type != "Filters of Mass Destruction")
         return false;
     auto params = parsed["params"];
     auto *obj = params.getDynamicObject();
     if (!obj)
         return false;
 
-    auto &s = patchCopy.sabrina;
+    auto &s = patchCopy.fmd;
     auto set = [this, obj](Param &p, const char *key)
     {
         if (obj->hasProperty(key))
             setAndSendParamValue(p.meta.id, jsonParamNumber(obj->getProperty(key), p.value));
     };
+    set(s.frequency, "frequency");
+    set(s.resonance, "resonance");
+    set(s.chaos, "chaos");
+    set(s.drive, "drive");
     set(s.mix, "mix");
-    set(s.diffusionSize, "diffusionSize");
-    set(s.diffusionAmount, "diffusionAmount");
-    set(s.delaySize, "delaySize");
-    set(s.recycle, "recycle");
-    set(s.lfoAmplitude, "lfoAmplitude");
-    set(s.lfoBaseSpeed, "lfoBaseSpeed");
-    set(s.lfoVariation, "lfoVariation");
-    set(s.lfoStyle, "lfoStyle");
-    set(s.seed, "seed");
     set(s.amplitude, "amplitude");
+    set(s.mode, "mode");
+    set(s.clipDrive, "clipDrive");
+    set(s.threshold, "threshold");
+    set(s.knee, "knee");
+    set(s.aa, "aa");
+    set(s.freqAttack, "freqAttack");
+    set(s.freqHold, "freqHold");
+    set(s.freqDecay, "freqDecay");
+    set(s.freqDepth, "freqDepth");
+    set(s.ampAttack, "ampAttack");
+    set(s.ampHold, "ampHold");
+    set(s.ampDecay, "ampDecay");
+    set(s.ampDepth, "ampDepth");
+    set(s.seed, "seed");
+
     auto *root = parsed.getDynamicObject();
     if (root && root->hasProperty("alias"))
         setModuleTitle(root->getProperty("alias").toString());
@@ -521,8 +524,9 @@ juce::String PluginEditor::displayTitle() const
 void PluginEditor::setModuleTitle(const juce::String &raw)
 {
     auto trimmed = raw.trim();
-    const std::string store =
-        (trimmed.isEmpty() || trimmed == PRODUCT_NAME) ? std::string("Init") : trimmed.toStdString();
+    const std::string store = (trimmed.isEmpty() || trimmed == PRODUCT_NAME)
+                                  ? std::string("Init")
+                                  : trimmed.toStdString();
     if (store == patchCopy.name)
         return;
 
@@ -558,39 +562,37 @@ void PluginEditor::pasteJsonPreset()
 
 void PluginEditor::saveJsonPreset()
 {
-    fileChooser = std::make_unique<juce::FileChooser>("Save preset", juce::File(),
-                                                      "*.json");
-    fileChooser->launchAsync(juce::FileBrowserComponent::saveMode |
-                                 juce::FileBrowserComponent::canSelectFiles |
-                                 juce::FileBrowserComponent::warnAboutOverwriting,
-                             [safe = juce::Component::SafePointer(this)](const juce::FileChooser &chooser)
-                             {
-                                 if (!safe)
-                                     return;
-                                 auto f = chooser.getResult();
-                                 if (f == juce::File{})
-                                     return;
-                                 if (f.getFileExtension().isEmpty())
-                                     f = f.withFileExtension("json");
-                                 f.replaceWithText(safe->jsonPresetFromPatch());
-                             });
+    fileChooser = std::make_unique<juce::FileChooser>("Save preset", juce::File(), "*.json");
+    fileChooser->launchAsync(
+        juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles |
+            juce::FileBrowserComponent::warnAboutOverwriting,
+        [safe = juce::Component::SafePointer(this)](const juce::FileChooser &chooser)
+        {
+            if (!safe)
+                return;
+            auto f = chooser.getResult();
+            if (f == juce::File{})
+                return;
+            if (f.getFileExtension().isEmpty())
+                f = f.withFileExtension("json");
+            f.replaceWithText(safe->jsonPresetFromPatch());
+        });
 }
 
 void PluginEditor::loadJsonPreset()
 {
-    fileChooser = std::make_unique<juce::FileChooser>("Load preset", juce::File(),
-                                                      "*.json");
-    fileChooser->launchAsync(juce::FileBrowserComponent::openMode |
-                                 juce::FileBrowserComponent::canSelectFiles,
-                             [safe = juce::Component::SafePointer(this)](const juce::FileChooser &chooser)
-                             {
-                                 if (!safe)
-                                     return;
-                                 auto f = chooser.getResult();
-                                 if (f == juce::File{})
-                                     return;
-                                 safe->applyJsonPreset(f.loadFileAsString());
-                             });
+    fileChooser = std::make_unique<juce::FileChooser>("Load preset", juce::File(), "*.json");
+    fileChooser->launchAsync(
+        juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+        [safe = juce::Component::SafePointer(this)](const juce::FileChooser &chooser)
+        {
+            if (!safe)
+                return;
+            auto f = chooser.getResult();
+            if (f == juce::File{})
+                return;
+            safe->applyJsonPreset(f.loadFileAsString());
+        });
 }
 
 bool PluginEditor::isStandaloneHost() const
@@ -620,56 +622,75 @@ void PluginEditor::showUiSizeMenu()
     juce::PopupMenu menu;
     if (isStandaloneHost())
     {
-        menu.addItem("Audio Settings", [safe]() {
-            if (safe)
-                safe->openStandaloneAudioSettings();
-        });
+        menu.addItem("Audio Settings",
+                     [safe]()
+                     {
+                         if (safe)
+                             safe->openStandaloneAudioSettings();
+                     });
         menu.addSeparator();
     }
     menu.addSectionHeader("Preset");
-    menu.addItem("Copy preset", [safe]() { if (safe) safe->copyJsonPreset(); });
-    menu.addItem("Paste preset", [safe]() { if (safe) safe->pasteJsonPreset(); });
-    menu.addItem("Load preset...", [safe]() { if (safe) safe->loadJsonPreset(); });
-    menu.addItem("Save preset...", [safe]() { if (safe) safe->saveJsonPreset(); });
+    menu.addItem("Copy preset",
+                 [safe]()
+                 {
+                     if (safe)
+                         safe->copyJsonPreset();
+                 });
+    menu.addItem("Paste preset",
+                 [safe]()
+                 {
+                     if (safe)
+                         safe->pasteJsonPreset();
+                 });
+    menu.addItem("Load preset...",
+                 [safe]()
+                 {
+                     if (safe)
+                         safe->loadJsonPreset();
+                 });
+    menu.addItem("Save preset...",
+                 [safe]()
+                 {
+                     if (safe)
+                         safe->saveJsonPreset();
+                 });
     menu.addSeparator();
     menu.addSectionHeader("UI Size");
     menu.addItem("Reset to 100%  (" + std::to_string((int)edWidth) + " x " +
-                     std::to_string((int)edHeight) +
-                     ")",
+                     std::to_string((int)edHeight) + ")",
                  true, std::fabs(zoomFactor - 1.f) < 0.02f,
-                 [safe]() { if (safe) safe->setZoomFactor(1.f); });
+                 [safe]()
+                 {
+                     if (safe)
+                         safe->setZoomFactor(1.f);
+                 });
     menu.addSeparator();
     for (int scale : {75, 90, 100, 110, 125, 150, 200})
     {
         const int w = (int)std::lround((float)edWidth * scale / 100.f);
         const int h = (int)std::lround((float)edHeight * scale / 100.f);
         const bool ticked = std::fabs(zoomFactor * 100.f - (float)scale) < 2.f;
-        menu.addItem(std::to_string(scale) + "%  (" + std::to_string(w) + " x " + std::to_string(h) +
-                         ")",
+        menu.addItem(std::to_string(scale) + "%  (" + std::to_string(w) + " x " +
+                         std::to_string(h) + ")",
                      true, ticked,
-                     [safe, scale]() { if (safe) safe->setZoomFactor(scale * 0.01f); });
+                     [safe, scale]()
+                     {
+                         if (safe)
+                             safe->setZoomFactor(scale * 0.01f);
+                     });
     }
 
     menu.addSeparator();
-    menu.addSectionHeader("Display Size");
-    for (int n = 1; n <= 5; ++n)
-    {
-        const auto label = std::to_string(n) + (n == 1 ? " title height" : " title heights") +
-                           (n == 2 ? "  (default)" : "");
-        menu.addItem(label, true, screenSize == n,
-                     [safe, n]() { if (safe) safe->setScreenSize(n); });
-    }
-    menu.addSeparator();
-    menu.addItem("soundemote.com/sabrinareverb", [] {
-        juce::URL("https://soundemote.com/sabrinareverb").launchInDefaultBrowser();
-    });
+    menu.addItem("soundemote.com",
+                 [] { juce::URL("https://soundemote.com").launchInDefaultBrowser(); });
 #if JUCE_DEBUG
     const char *buildConfig = "DEBUG";
 #else
     const char *buildConfig = "RELEASE";
 #endif
     menu.addItem(juce::String(PRODUCT_VERSION) + " " + buildConfig, false, false, [] {});
-    // Desktop popup — not parented to the editor, so UI size does not scale the menu.
+    // Desktop popup â€” not parented to the editor, so UI size does not scale the menu.
     // Closed in the destructor and when the editor stops showing.
     menu.showMenuAsync(juce::PopupMenu::Options());
 }
@@ -717,4 +738,4 @@ void PluginEditor::onStyleChanged()
         lnf->setStyle(style());
 }
 
-} // namespace soundemote::sabrina::ui
+} // namespace soundemote::fmd::ui

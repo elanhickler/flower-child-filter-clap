@@ -1,11 +1,11 @@
 #include "main-panel.h"
 
-namespace soundemote::sabrina::ui
+namespace soundemote::fmd::ui
 {
 
 MainPanel::MainPanel(PluginEditor &e) : editor(e)
 {
-    face = std::make_unique<SabrinaFace>(e);
+    face = std::make_unique<FmdFace>(e);
     addAndMakeVisible(*face);
 }
 
@@ -21,4 +21,4 @@ void MainPanel::pushDelayTimes(const float times[14])
         face->pushDelayTimes(times);
 }
 
-} // namespace soundemote::sabrina::ui
+} // namespace soundemote::fmd::ui

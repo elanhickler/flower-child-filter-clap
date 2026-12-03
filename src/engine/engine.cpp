@@ -1,184 +1,106 @@
-/*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
- */
-
 #include "engine/engine.h"
 #include <algorithm>
 #include <cmath>
-namespace soundemote::sabrina
+namespace soundemote::fmd
 {
-
 int debugLevel{0};
-
-Engine::Engine()
+Engine::Engine() { reset(); }
+Engine::~Engine() = default;
+void Engine::reset()
 {
-    sabrinaHandle = soemdsp_sabrina_reverb_create(48000.0);
-    syncSabrinaParamsFromPatch();
+    for (unsigned ch = 0; ch < 2; ++ch)
+        filters[ch].reset((unsigned)patch.fmd.seed.value, ch);
+    lastSeed = (int)patch.fmd.seed.value;
+    frequencyFollower.reset();
+    amplitudeFollower.reset();
+    for (auto &c : clippers)
+        c.reset();
+    for (auto &x : dryHistory)
+        x = 0.;
+    for (auto &x : clipHistory)
+        x = 0.;
 }
-
-Engine::~Engine()
-{
-    if (sabrinaHandle > 0)
-    {
-        soemdsp_sabrina_reverb_destroy(sabrinaHandle);
-        sabrinaHandle = 0;
-    }
-}
-
-void Engine::syncSabrinaParamsFromPatch()
-{
-    if (sabrinaHandle <= 0)
-        return;
-
-    auto &p = patch.sabrina;
-    // Host/CLAP knobs carry real DSP numbers. soemdsp Parameter stores
-    // the same mapped value and a linear copy for 0..1 modulation.
-    soem.mix.setMapped(p.mix.value);
-    soem.diffusionSize.setMapped(p.diffusionSize.value);
-    soem.diffusionAmount.setMapped(p.diffusionAmount.value);
-    soem.delaySize.setMapped(p.delaySize.value);
-    soem.recycle.setMapped(p.recycle.value);
-    soem.lfoAmplitude.setMapped(p.lfoAmplitude.value);
-    soem.lfoBaseSpeed.setMapped(p.lfoBaseSpeed.value);
-    soem.lfoVariation.setMapped(p.lfoVariation.value);
-    soem.lfoStyle.setMapped(p.lfoStyle.value);
-    soem.seed.setMapped(p.seed.value);
-    soem.amplitude.setMapped(p.amplitude.value);
-
-    soemdsp_sabrina_reverb_set_params(
-        sabrinaHandle, soem.mix.getDspDouble(), soem.diffusionSize.getDspDouble(),
-        soem.diffusionAmount.getDspDouble(), soem.delaySize.getDspDouble(),
-        soem.recycle.getDspDouble(), soem.lfoAmplitude.getDspDouble(),
-        soem.lfoBaseSpeed.getDspDouble(), soem.lfoVariation.getDspDouble(),
-        soem.seed.getDspDouble(), soem.lfoStyle.getDspDouble());
-}
-
 void Engine::setSampleRate(double sr)
 {
     sampleRate = sr;
-    sampleRateInv = 1.0 / sr;
-    for (auto &[i, p] : patch.paramMap)
+    sampleRateInv = 1 / sr;
+    for (auto &[id, p] : patch.paramMap)
     {
-        p->lag.setRateInMilliseconds(1000.0 * 64.0 / 48000.0, sampleRate, 1.0 / blockSize);
+        p->lag.setRateInMilliseconds(5., sr, 1.);
         p->lag.snapTo(p->value);
     }
     paramLagSet.removeAll();
-
-    if (sabrinaHandle > 0)
-        soemdsp_sabrina_reverb_reset(sabrinaHandle, sampleRate);
-    else
-        sabrinaHandle = soemdsp_sabrina_reverb_create(sampleRate);
-    syncSabrinaParamsFromPatch();
-
-    audioToUi.push({AudioToUIMsg::SEND_SAMPLE_RATE, 0, (float)sampleRate});
+    reset();
+    audioToUi.push({AudioToUIMsg::SEND_SAMPLE_RATE, 0, (float)sr});
 }
-
-void Engine::process(const clap_output_events_t *outq)
+bool Engine::isIdle() const { return false; } // feedback can self-oscillate without input
+void Engine::process(const clap_output_events_t *q) { process(q, nullptr, 0, 0); }
+void Engine::process(const clap_output_events_t *q, const float *const *input, uint32_t channels,
+                     uint32_t frames)
 {
-    process(outq, nullptr, 0, 0);
-}
-
-bool Engine::isIdle() const
-{
-    return sabrinaHandle > 0 && soemdsp_sabrina_reverb_is_idle(sabrinaHandle) != 0;
-}
-
-void Engine::process(const clap_output_events_t *outq, const float *const *inputChannels,
-                     uint32_t inputChannelCount, uint32_t inputFrameCount)
-{
-    processUIQueue(outq);
-
+    processUIQueue(q);
     if (!audioRunning)
     {
         memset(output, 0, sizeof(output));
         return;
     }
-
     for (auto it = paramLagSet.begin(); it != paramLagSet.end();)
     {
         it->lag.process();
         it->value = it->lag.v;
         if (!it->lag.isActive())
-        {
             it = paramLagSet.erase(it);
-        }
         else
-        {
             ++it;
-        }
     }
-
     lagHandler.process();
-
-    syncSabrinaParamsFromPatch();
-
-    const bool hasInput = inputChannels != nullptr && inputChannelCount > 0 &&
-                          inputChannels[0] != nullptr && inputFrameCount > 0;
-    const float amp = static_cast<float>(soem.amplitude.getDspDouble());
-
-    // Planck 1e-7 — same as sabrina_reverb.cpp / soemdsp SilenceDetector.
-    constexpr double kPlanck = 1.0e-7;
-    bool inputAwake = false;
-    if (hasInput)
+    auto &p = patch.fmd;
+    if (lastSeed != (int)p.seed.value)
     {
-        const uint32_t frames = std::min<uint32_t>(blockSize, inputFrameCount);
-        for (uint32_t i = 0; i < frames; ++i)
-        {
-            const double inL = inputChannels[0][i];
-            const double inR = inputChannelCount > 1 && inputChannels[1] != nullptr
-                                   ? inputChannels[1][i]
-                                   : inL;
-            if (std::abs(inL) >= kPlanck || std::abs(inR) >= kPlanck)
-            {
-                inputAwake = true;
-                break;
-            }
-        }
+        lastSeed = (int)p.seed.value;
+        for (unsigned ch = 0; ch < 2; ++ch)
+            filters[ch].setSeed((unsigned)lastSeed, ch);
     }
-
-    if (isIdle() && !inputAwake)
+    double detector = 0.;
+    if (input && frames)
+        for (unsigned ch = 0; ch < std::min(channels, 2u); ++ch)
+            if (input[ch] && std::isfinite(input[ch][0]))
+                detector = std::max(detector, std::abs((double)input[ch][0]));
+    double fEnv = frequencyFollower.sample(detector, p.freqAttack.value, p.freqHold.value,
+                                           p.freqDecay.value, sampleRate);
+    double aEnv = amplitudeFollower.sample(detector, p.ampAttack.value, p.ampHold.value,
+                                           p.ampDecay.value, sampleRate);
+    double cutoff = std::clamp((double)p.frequency.value + fEnv * p.freqDepth.value, 0., 1.);
+    double gain = std::clamp((double)p.amplitude.value + aEnv * p.ampDepth.value, 0., 2.);
+    for (unsigned ch = 0; ch < 2; ++ch)
     {
-        memset(output, 0, sizeof(output));
-        if (!isEditorAttached.load(std::memory_order_relaxed) || sabrinaHandle <= 0)
-            return;
-        soemdsp_sabrina_reverb_advance_mod(sabrinaHandle, (int)blockSize);
-    }
-    else
-    for (int i = 0; i < blockSize; ++i)
-    {
-        const bool validFrame = hasInput && static_cast<uint32_t>(i) < inputFrameCount;
-        const double inL = validFrame ? inputChannels[0][i] : 0.0;
-        const double inR = validFrame && inputChannelCount > 1 && inputChannels[1] != nullptr
-                               ? inputChannels[1][i]
-                               : inL;
-
-        if (sabrinaHandle > 0)
+        const auto source = ch < channels ? ch : 0;
+        double dry = input && channels && input[source] && frames ? input[source][0] : 0.;
+        if (!std::isfinite(dry))
+            dry = 0.;
+        double wet = filters[ch].sample(dry * p.drive.value, cutoff, p.resonance.value,
+                                        p.chaos.value, (int)p.mode.value, sampleRate);
+        if (p.aa.value > 0)
+            wet = clippers[ch].sample(wet, p.clipDrive.value, p.threshold.value, p.knee.value,
+                                      (int)p.aa.value - 1);
+        // Constant one-sample latency. ADAA1 adds half a sample; ADAA2 adds one.
+        double aligned = wet;
+        if (p.aa.value < 2)
+            aligned = clipHistory[ch];
+        else if (p.aa.value < 3)
+            aligned = .5 * (wet + clipHistory[ch]);
+        clipHistory[ch] = wet;
+        double alignedDry = dryHistory[ch];
+        dryHistory[ch] = dry;
+        double value = (alignedDry + (aligned - alignedDry) * p.mix.value) * gain;
+        if (!std::isfinite(value))
         {
-            soemdsp_sabrina_reverb_process(sabrinaHandle, inL, inR);
-            output[0][i] = static_cast<float>(soemdsp_sabrina_reverb_left(sabrinaHandle) * amp);
-            output[1][i] = static_cast<float>(soemdsp_sabrina_reverb_right(sabrinaHandle) * amp);
+            filters[ch].reset((unsigned)lastSeed, ch);
+            value = 0.;
         }
-        else
-        {
-            output[0][i] = static_cast<float>(inL * amp);
-            output[1][i] = static_cast<float>(inR * amp);
-        }
-    }
-
-    if (isEditorAttached.load(std::memory_order_relaxed))
-    {
-        if (++lastScopeUpdate >= 100)
-        {
-            AudioToUIMsg msg{AudioToUIMsg::DELAY_MOD};
-            if (sabrinaHandle > 0)
-                soemdsp_sabrina_reverb_delay_times(sabrinaHandle, msg.delayTimes);
-            audioToUi.push(msg);
-            lastScopeUpdate = 0;
-        }
+        output[ch][0] = (float)value;
     }
 }
-
 void Engine::processUIQueue(const clap_output_events_t *outq)
 {
     bool didRefresh{false};
@@ -207,7 +129,13 @@ void Engine::processUIQueue(const clap_output_events_t *outq)
         {
             bool notify = uiM->action == MainToAudioMsg::SET_PARAM;
 
-            auto dest = patch.paramMap.at(uiM->paramId);
+            auto found = patch.paramMap.find(uiM->paramId);
+            if (found == patch.paramMap.end() || !std::isfinite(uiM->value))
+                break;
+            auto dest = found->second;
+            uiM->value = std::clamp(uiM->value, dest->meta.minVal, dest->meta.maxVal);
+            if (dest->meta.type != md_t::FLOAT)
+                uiM->value = std::round(uiM->value);
             if (notify)
             {
                 if (beginEndParamGestureCount == 0)
@@ -336,14 +264,21 @@ void Engine::processUIQueue(const clap_output_events_t *outq)
 
 void Engine::handleParamValue(Param *p, uint32_t pid, float value)
 {
-    if (!p)
+    auto found = patch.paramMap.find(pid);
+    if (found == patch.paramMap.end() || !std::isfinite(value))
+        return;
+    p = found->second;
+    value = std::clamp(value, p->meta.minVal, p->meta.maxVal);
+    if (p->meta.type == md_t::FLOAT)
     {
-        p = patch.paramMap.at(pid);
+        p->lag.setTarget(value);
+        paramLagSet.addToActive(p);
     }
-
-    // p->value = value;
-    p->lag.setTarget(value);
-    paramLagSet.addToActive(p);
+    else
+    {
+        value = std::round(value);
+        p->value = value;
+    }
 
     AudioToUIMsg au = {AudioToUIMsg::UPDATE_PARAM, pid, value};
     audioToUi.push(au);
@@ -384,4 +319,4 @@ void Engine::onMainThread()
     }
 }
 
-} // namespace soundemote::sabrina
+} // namespace soundemote::fmd

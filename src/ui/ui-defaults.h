@@ -1,15 +1,15 @@
 /*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
+ * Filters of Mass Destruction â€” Soundemote
+ * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_SABRINA_UI_UI_DEFAULTS_H
-#define SOUNDEMOTE_SABRINA_UI_UI_DEFAULTS_H
+#ifndef SOUNDEMOTE_FMD_UI_UI_DEFAULTS_H
+#define SOUNDEMOTE_FMD_UI_UI_DEFAULTS_H
 
 #include "configuration.h"
 #include <sst/plugininfra/userdefaults.h>
 
-namespace soundemote::sabrina::ui
+namespace soundemote::fmd::ui
 {
 enum Defaults
 {
@@ -42,6 +42,6 @@ inline std::string defaultName(Defaults d)
 }
 
 using defaultsProvder_t = sst::plugininfra::defaults::Provider<Defaults, Defaults::numDefaults>;
-} // namespace soundemote::sabrina::ui
+} // namespace soundemote::fmd::ui
 
 #endif // UI_DEFAULTS_H

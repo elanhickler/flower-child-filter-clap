@@ -1,6 +1,6 @@
 /*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
+ * Filters of Mass Destruction â€” Soundemote
+ * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
 #include "configuration.h"
@@ -16,7 +16,7 @@
 #include <string.h>
 #include <clap/clap.h>
 
-namespace soundemote::sabrina
+namespace soundemote::fmd
 {
 
 extern const clap_plugin *makePlugin(const clap_host *, bool);
@@ -26,22 +26,19 @@ extern const clap_plugin *makePlugin(const clap_host *, bool);
  */
 const clap_plugin_descriptor *getDescriptor()
 {
-    static const char *features[] = {CLAP_PLUGIN_FEATURE_AUDIO_EFFECT,
-                                     CLAP_PLUGIN_FEATURE_STEREO,
-                                     CLAP_PLUGIN_FEATURE_REVERB,
-                                     "Free and Open Source",
-                                     nullptr};
+    static const char *features[] = {CLAP_PLUGIN_FEATURE_AUDIO_EFFECT, CLAP_PLUGIN_FEATURE_STEREO,
+                                     CLAP_PLUGIN_FEATURE_FILTER, "Free and Open Source", nullptr};
 
     static clap_plugin_descriptor desc = {
         CLAP_VERSION,
-        "org.soundemote.sabrina-reverb",
+        "org.soundemote.filters-of-mass-destruction",
         PRODUCT_NAME,
         "Soundemote",
         "https://soundemote.com",
         "",
         "",
         PRODUCT_VERSION,
-        "Sabrina Reverb — stereo diffusion reverb from soemdsp.",
+        "Filters of Mass Destruction â€” chaotic Flower Child filter.",
         &features[0]};
     return &desc;
 }
@@ -81,7 +78,7 @@ static bool clap_get_auv2_info(const clap_plugin_factory_as_auv2 *factory, uint3
     if (index == 0)
     {
         strncpy(info->au_type, "aufx", 5); // audio effect
-        strncpy(info->au_subt, "SaRv", 5);
+        strncpy(info->au_subt, "FmDs", 5);
     }
 
     return true;
@@ -100,27 +97,27 @@ const void *get_factory(const char *factory_id)
 {
     if (strcmp(factory_id, CLAP_PLUGIN_FACTORY_ID) == 0)
     {
-        static const struct clap_plugin_factory sabrina_clap_factory = {
+        static const struct clap_plugin_factory fmd_clap_factory = {
             clap_get_plugin_count,
             clap_get_plugin_descriptor,
             clap_create_plugin,
         };
-        return &sabrina_clap_factory;
+        return &fmd_clap_factory;
     }
     if (strcmp(factory_id, CLAP_PLUGIN_FACTORY_INFO_AUV2) == 0)
     {
-        static const struct clap_plugin_factory_as_auv2 sabrina_auv2_factory = {
+        static const struct clap_plugin_factory_as_auv2 fmd_auv2_factory = {
             "SdMt",       // manu
             "Soundemote", // manu name
             clap_get_auv2_info};
-        return &sabrina_auv2_factory;
+        return &fmd_auv2_factory;
     }
     if (strcmp(factory_id, CLAP_PLUGIN_FACTORY_INFO_VST3) == 0)
     {
-        static const struct clap_plugin_factory_as_vst3 sabrina_vst3_factory = {
+        static const struct clap_plugin_factory_as_vst3 fmd_vst3_factory = {
             "Soundemote", "https://soundemote.com", "", clap_get_vst3_info};
 
-        return &sabrina_vst3_factory;
+        return &fmd_vst3_factory;
     }
 
     return nullptr;
@@ -128,10 +125,10 @@ const void *get_factory(const char *factory_id)
 bool clap_init(const char *p)
 {
     // sst::plugininfra::misc_platform::allocateConsole();
-    SQLOG("Initializing Sabrina Reverb "
+    SQLOG("Initializing Filters of Mass Destruction "
           << sst::plugininfra::VersionInformation::project_version_and_hash << " / "
           << sst::plugininfra::VersionInformation::git_implied_display_version);
     return true;
 }
 void clap_deinit() {}
-} // namespace soundemote::sabrina
+} // namespace soundemote::fmd

@@ -1,10 +1,10 @@
 /*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
+ * Filters of Mass Destruction â€” Soundemote
+ * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_SABRINA_UI_PATCH_DATA_BINDINGS_H
-#define SOUNDEMOTE_SABRINA_UI_PATCH_DATA_BINDINGS_H
+#ifndef SOUNDEMOTE_FMD_UI_PATCH_DATA_BINDINGS_H
+#define SOUNDEMOTE_FMD_UI_PATCH_DATA_BINDINGS_H
 
 #include <cstdint>
 #include "sst/jucegui/data/Continuous.h"
@@ -17,7 +17,7 @@
 
 #include "plugin-editor.h"
 
-namespace soundemote::sabrina::ui
+namespace soundemote::fmd::ui
 {
 struct PatchContinuous : jdat::Continuous
 {
@@ -267,5 +267,5 @@ void createRescaledComponent(PluginEditor &e, P &panel, const Param &parm, std::
     e.componentByID[id] = juce::Component::SafePointer<juce::Component>(cm.get());
 }
 
-} // namespace soundemote::sabrina::ui
+} // namespace soundemote::fmd::ui
 #endif // PATCH_CONTINUOUS_H

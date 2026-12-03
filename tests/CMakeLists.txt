@@ -1,6 +1,10 @@
+enable_testing()
 add_executable(${PROJECT_NAME}-tests test_main.cpp dsp_basics.cpp)
-target_link_libraries(${PROJECT_NAME}-tests
-        ${PROJECT_NAME}-impl
-        fmt
-        sst-plugininfra::version_information
-        catch2)
+target_link_libraries(${PROJECT_NAME}-tests PRIVATE soemdsp::fmd catch2)
+add_test(NAME flower-child-dsp COMMAND ${PROJECT_NAME}-tests)
+
+if(WIN32)
+ add_executable(fmd-clap-host clap_host.cpp)
+ target_link_libraries(fmd-clap-host PRIVATE clap)
+ add_test(NAME clap-host COMMAND fmd-clap-host $<TARGET_FILE:${PROJECT_NAME}_clap>)
+endif()

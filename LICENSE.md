@@ -1,47 +1,54 @@
-# Licenses
+# Licenses and attribution
 
-Sabrina Reverb is **two licenses**, split by what the code is.
+Filters of Mass Destruction: Soundemote / Argi (Elan) Hickler.
+Original Flower Child source is retained in reference/flower-child.
+Portable DSP and sandbox math adaptations: Soundemote.
+RS-MET ladder design: Robin Schmidt; Human and other legacy family sources
+retain their provenance and approximation notes in the source files.
 
-## DSP — MIT
+The plugin shell derives from Sabrina Reverb and SideQuest Starting Point,
+copyright 2024-2025 Paul Walker and contributors. Those source adaptations
+retain the upstream MIT notice below. Sabrina's Walter Hackett reverb DSP
+is not included in this product.
 
-The reverb itself is MIT. Copyright (c) Walter Hackett.
+JUCE and all submodules retain their own licenses. See libs/JUCE/LICENSE.md
+for JUCE's AGPLv3/commercial terms and each dependency's license file.
+A binary linking JUCE must follow the applicable JUCE licensing terms.
 
-That covers:
+## MIT license for Soundemote code and adaptations
 
-- the original Sabrina algorithm (`reference/walter-original-vst/`)
-- the shipping native kernel (`dsp/sabrina_reverb.cpp`)
-- soemdsp delay / reverb library (in [soundemote/soemdsp](https://github.com/soundemote/soemdsp/tree/main/include/soemdsp/delay), not copied here)
+MIT License
 
-You may take those DSP sources under MIT without taking the UI.
+Copyright (c) 2026 soundemote
 
-Full MIT text is at the bottom of this file. Keep the copyright notice with copies
-of that Software.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-## UI — GPL / AGPL (JUCE)
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-The plugin editor, windowing, and CLAP/VST wrapper use
-[JUCE](https://juce.com), which is licensed under the
-[GNU Affero General Public License v3](https://www.gnu.org/licenses/agpl-3.0.en.html)
-unless you have a JUCE commercial licence.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
-That GPL/AGPL obligation is **for the UI and for any binary that links JUCE**.
-It does **not** re-license the DSP sources. If you reuse only the MIT DSP
-files, you are not taking JUCE and you are not under AGPL for that reuse.
+## SideQuest MIT notice
 
-The full AGPLv3 text as shipped with JUCE is in `libs/JUCE/LICENSE.md`.
+Copyright 2024-2025 Paul Walker and contributors.
 
----
-
-## MIT License (DSP)
-
-Copyright (c) Walter Hackett
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.

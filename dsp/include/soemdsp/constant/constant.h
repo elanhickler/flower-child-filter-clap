@@ -22,8 +22,8 @@ constexpr double kPIz4       = +0.7853981633974483096; // acos(0)/2 = pi/4
 constexpr double k2zPI       = +0.6366197723675813430; // 2/pi
 constexpr double k4zPI       = +1.2732395447351626862; // 4/pi
 constexpr double kTAU        = +6.2831853071795864769; // 2*pi
-constexpr double kInvTAU     = 1.0 / kTAU;             // 1/tau ≈ 0.1591549…
-constexpr double kInvPI      = 1.0 / kPI;              // 1/pi  ≈ 0.3183098…
+constexpr double kInvTAU     = 1.0 / kTAU;             // 1/tau â‰ˆ 0.1591549â€¦
+constexpr double kInvPI      = 1.0 / kPI;              // 1/pi  â‰ˆ 0.3183098â€¦
 constexpr double ksin_PIx1p5 = -1.0000000000000000000; // sin(pi*1.5)
 constexpr double kcos_PIx1p5 = -0.0000000000000000000; // cos(pi*1.5)
 constexpr double k1zLN2      = +1.4426950408889634074; // 1/ln(2)
@@ -47,7 +47,7 @@ constexpr double k1z8192   = 1.0 / 8192.0;
 constexpr double k1z16384  = 1.0 / 16384.0;
 constexpr double k2z3      = 2.0 / 3.0;
 
-// Universe floor — same number as public/node-graph-semath.js NODE_GRAPH_PLANCK.
+// Universe floor â€” same number as public/node-graph-semath.js NODE_GRAPH_PLANCK.
 // Silence, idle, dirty-near, envelope rest. Not a divide-by-zero guard for
 // frequency/scale/period (those keep their own positive floors).
 constexpr double kPlanck = 1.0e-7;
@@ -58,7 +58,7 @@ constexpr double kInvPlanck = 1.0 / kPlanck;
 // One-pole angular-freq clamp: tau / 44100 (caps w at ~44.1 kHz Nyquist-ish).
 constexpr double kTauOver44100 = kTAU / 44100.0; // 0.000142475857...
 
-// Compat aliases — old sandbox / module spellings
+// Compat aliases â€” old sandbox / module spellings
 constexpr double kPi        = kPI;
 constexpr double kTwoPi     = kTAU;
 constexpr double kHalfPi    = kPIz2;

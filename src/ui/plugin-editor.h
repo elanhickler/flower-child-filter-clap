@@ -1,10 +1,10 @@
 /*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
+ * Filters of Mass Destruction â€” Soundemote
+ * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_SABRINA_UI_PLUGIN_EDITOR_H
-#define SOUNDEMOTE_SABRINA_UI_PLUGIN_EDITOR_H
+#ifndef SOUNDEMOTE_FMD_UI_PLUGIN_EDITOR_H
+#define SOUNDEMOTE_FMD_UI_PLUGIN_EDITOR_H
 
 #include <functional>
 #include <utility>
@@ -25,7 +25,7 @@
 namespace jcmp = sst::jucegui::components;
 namespace jdat = sst::jucegui::data;
 
-namespace soundemote::sabrina::ui
+namespace soundemote::fmd::ui
 {
 
 struct MainPanel;
@@ -102,7 +102,7 @@ struct PluginEditor : jcmp::WindowPanel
     std::function<void(float)> onZoomChanged{nullptr};
     bool toggleDebug();
 
-    static constexpr uint32_t edWidth{234}, edHeight{516};
+    static constexpr uint32_t edWidth{1000}, edHeight{700};
 
     void visibilityChanged() override;
     void parentHierarchyChanged() override;
@@ -122,5 +122,5 @@ struct HasEditor
     PluginEditor &editor;
     HasEditor(PluginEditor &e) : editor(e) {}
 };
-} // namespace soundemote::sabrina::ui
+} // namespace soundemote::fmd::ui
 #endif

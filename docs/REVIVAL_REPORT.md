@@ -1,0 +1,63 @@
+# Filters of Mass Destruction revival checkpoint
+
+Date: 2026-12-03 (America/Phoenix). Version: 0.1.0.
+
+## Delivered
+
+- New repository: filters-of-mass-destruction-clap, derived from Sabrina
+  Reverb's CLAP-first/JUCE/SideQuest wrapper. Original sources untouched.
+- 27 choices covering the full legacy family, RS-MET LP/HP/BP responses,
+  bypass, and Chaotic Phase Locking.
+- Product-local, caller-owned stereo state; deterministic independent seeds.
+- 20 automatable, serialized parameters; six JSON starting presets;
+  filter/AA menus, numeric editing and zoom.
+- Sandbox soft clipper with selectable Bypass / Off / ADAA 1 / ADAA 2.
+  One-sample reported latency, aligned dry path. ADAA is for the output
+  clipper and does not antialias all feedback nonlinearities.
+- Independent cutoff/amplitude exponential attack/hold/decay followers with
+  bipolar depth. Correct seconds units, stereo-peak linking, host-rate timing.
+  See ENVELOPE_TIMING_FIX.md for the confirmed legacy unit mismatch and
+  limits of the historical diagnosis.
+- Arbitrary CLAP buffer sizes preserve every input sample and event timing.
+  Reset reinitializes DSP, clip histories, smoothers and envelopes.
+- Vendored-header compatibility overlay avoids modifying dependency checkouts.
+
+## Validation
+
+- Windows x64 Release: CLAP, VST3 wrapper, standalone built with MSVC 2022.
+- CTest: both DSP suite and binary CLAP host suite pass.
+- DSP: every mode tested at 22.05/44.1/48/96/192 kHz, frequency/resonance
+  corners, chaos, deterministic reset and interleaved instance isolation.
+- ADAA: Off/1/2, threshold/knee corners, repeated values, bounded finite
+  output, and deterministic state.
+- Envelope: measured exponential attack/decay constants, hold duration,
+  reset and a sample-rate change halfway through hold.
+- CLAP binary: descriptor identity, all 20 parameter ranges/defaults,
+  latency, uneven host buffers, active-envelope buffer invariance, reset,
+  and non-default filter state recall.
+- Standalone editor visually inspected; all controls, filter/AA menus and
+  preset/zoom menu observed. No DAW listening session or spectral alias
+  benchmark is claimed.
+- git diff --check passes.
+
+## Remaining release limits
+
+This is an initial revival, not bit-exact old-preset compatibility.
+Human's bell-filter assumptions, Hard's ambiguous curve, Downsampled's
+sample-and-hold interpretation and the RS-MET conditioning differences are
+explicit in README/DSP sources. Legacy ADSR/MIDI modulation routing and old
+JUCE XML preset import are not part of this checkpoint.
+
+macOS/Linux and AU require CI on their platforms. Windows binaries are not
+code-signed. Public repository/release destination is awaiting Architect's
+choice between elanhickler, soundemote, or keeping the package local.
+
+## Sources
+
+- Original oldcode/se_framework/Modules/FlowerChildFilter, copied under reference.
+- Original PreciseTimer.h envelope adapter, retained under reference.
+- soemdsp-sandbox portable family and soft_clipper DSP; Flower Child/math
+  closure also uses the existing Vision release-migration snapshot.
+- Sabrina Reverb CLAP template and its pinned upstream submodules.
+- soemdsp-sandbox observed HEAD: `585b5e178b6bc35e01987802b19837c0dd1357c8` (working-copy sources inspected).
+- sabrina-reverb-clap observed HEAD: `8da83ea4378b0486fb78e80ad3cc5a78a42406eb` (working-copy sources inspected).

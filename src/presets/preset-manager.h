@@ -1,10 +1,10 @@
 /*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
+ * Filters of Mass Destruction â€” Soundemote
+ * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
-#ifndef SOUNDEMOTE_SABRINA_PRESETS_PRESET_MANAGER_H
-#define SOUNDEMOTE_SABRINA_PRESETS_PRESET_MANAGER_H
+#ifndef SOUNDEMOTE_FMD_PRESETS_PRESET_MANAGER_H
+#define SOUNDEMOTE_FMD_PRESETS_PRESET_MANAGER_H
 
 #include <clap/clap.h>
 #include "filesystem/import.h"
@@ -17,7 +17,7 @@
 #include <set>
 #include <string>
 
-namespace soundemote::sabrina::presets
+namespace soundemote::fmd::presets
 {
 struct PresetManager
 {
@@ -55,5 +55,5 @@ struct PresetManager
                                        const std::string &name, const clap_host_t *,
                                        const clap_host_params_t *p = nullptr);
 };
-} // namespace soundemote::sabrina::presets
+} // namespace soundemote::fmd::presets
 #endif // PRESET_MANAGER_H

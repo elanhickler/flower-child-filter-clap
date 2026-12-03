@@ -1,0 +1,28 @@
+{
+  "soundemote": "module-settings",
+  "type": "filtersOfMassDestruction",
+  "version": 1,
+  "alias": "Triangle Growl",
+  "params": {
+    "frequency": 0.6,
+    "resonance": 0.7,
+    "chaos": 0,
+    "drive": 1,
+    "mix": 1,
+    "amplitude": 0.8,
+    "mode": 14,
+    "seed": 0,
+    "clipDrive": 1,
+    "threshold": 0,
+    "knee": 1,
+    "aa": 3,
+    "freqAttack": 0.01,
+    "freqHold": 0,
+    "freqDecay": 0.1,
+    "freqDepth": 0,
+    "ampAttack": 0.01,
+    "ampHold": 0,
+    "ampDecay": 0.1,
+    "ampDepth": 0
+  }
+}

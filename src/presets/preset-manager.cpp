@@ -1,6 +1,6 @@
 /*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
+ * Filters of Mass Destruction â€” Soundemote
+ * Flower Child DSP: Soundemote. UI links JUCE (AGPLv3). See LICENSE.md.
  */
 
 #include "preset-manager.h"
@@ -12,17 +12,17 @@
 
 #include <cmrc/cmrc.hpp>
 
-CMRC_DECLARE(sabrina_patches);
+CMRC_DECLARE(fmd_patches);
 
-namespace soundemote::sabrina::presets
+namespace soundemote::fmd::presets
 {
 
 PresetManager::PresetManager(const clap_host_t *ch) : clapHost(ch)
 {
     try
     {
-        userPath =
-            sst::plugininfra::paths::bestDocumentsVendorFolderPathFor("Soundemote", "SabrinaReverb");
+        userPath = sst::plugininfra::paths::bestDocumentsVendorFolderPathFor(
+            "Soundemote", "FiltersOfMassDestruction");
         if (clapHost)
             fs::create_directories(userPath);
         userPatchesPath = userPath / "Patches";
@@ -36,7 +36,7 @@ PresetManager::PresetManager(const clap_host_t *ch) : clapHost(ch)
 
     try
     {
-        auto fs = cmrc::sabrina_patches::get_filesystem();
+        auto fs = cmrc::fmd_patches::get_filesystem();
         for (const auto &d : fs.iterate_directory(factoryPath))
         {
             if (d.is_directory())
@@ -48,8 +48,7 @@ PresetManager::PresetManager(const clap_host_t *ch) : clapHost(ch)
                     ents.push_back(p.filename());
                 }
 
-                std::sort(ents.begin(), ents.end(),
-                          [](const auto &a, const auto &b)
+                std::sort(ents.begin(), ents.end(), [](const auto &a, const auto &b)
                           { return strnatcasecmp(a.c_str(), b.c_str()) < 0; });
                 factoryPatchNames[d.filename()] = ents;
             }
@@ -182,7 +181,7 @@ void PresetManager::loadFactoryPreset(Patch &patch, Engine::mainToAudioQueue_T &
 {
     try
     {
-        auto fs = cmrc::sabrina_patches::get_filesystem();
+        auto fs = cmrc::fmd_patches::get_filesystem();
         auto f = fs.open(std::string() + factoryPath + "/" + cat + "/" + pat);
         auto pb = std::string(f.begin(), f.end());
         patch.fromState(pb);
@@ -275,4 +274,4 @@ void PresetManager::sendEntirePatchToAudio(Patch &patch, Engine::mainToAudioQueu
     }
 }
 
-} // namespace soundemote::sabrina::presets
+} // namespace soundemote::fmd::presets

@@ -1,21 +1,2 @@
-/*
- * Sabrina Reverb — Soundemote
- * DSP MIT (Walter Hackett). UI links JUCE (AGPLv3). See LICENSE.md.
- */
-
-#define CATCH_CONFIG_RUNNER
+#define CATCH_CONFIG_MAIN
 #include "catch2/catch2.hpp"
-
-int main(int argc, char *argv[])
-{
-    int result = Catch::Session().run(argc, argv);
-
-    return result;
-}
-
-// void *hInstance = 0;
-
-TEST_CASE("Tests Exist", "[basics]")
-{
-    SECTION("Asset True") { REQUIRE(1); }
-}

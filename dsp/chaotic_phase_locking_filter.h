@@ -1,0 +1,143 @@
+// soemdsp-native-module: chaotic_phase_locking_filter
+// soemdsp-native-label: Chaotic Phaselocking Filter
+// soemdsp-native-target: chaoticPhaseLockingFilter
+// soemdsp-native-kind: filter
+//
+// A feedback ellipse-waveshaper resonator through a 12dB lowpass tap and
+// a 6dB DC-blocking highpass tap. Ported from the original
+// ChaoticPhaseLocking -- a simple, direct feedback loop (no oscillator
+// phasor) whose ellipse waveshape parameter is driven by the chaos
+// control, producing phase-locked chaotic textures.
+
+#pragma once
+#include <soemdsp/soemdsp.hpp>
+
+namespace soundemote::fmd::dsp
+{
+namespace chaotic_phase_locking_filter_detail
+{
+
+using namespace soemdsp_maths;
+
+static const int kMaxInstances = 384;
+
+// 2-node EXPONENTIAL curve, built directly as a Graph (graph.h) instead of
+// hand-rolling the exponential segment formula.
+static double evalExponentialGraph2(double x, double y0, double y1, double skew)
+{
+    Graph g;
+    g.addNode(0.0, y0, 0.0, Graph::Shape::LINEAR);
+    g.addNode(1.0, y1, skew, Graph::Shape::EXPONENTIAL);
+    return g.getValue(x);
+}
+
+// waveshape::ellipse with A=0, B_sin=0, B_cos=1 (the common case).
+static double waveEllipse(double phaseCycles, double ellipseC)
+{
+    double sinX = dsp_sin(phaseCycles * kTwoPi);
+    double cosX = dsp_cos(phaseCycles * kTwoPi);
+    double sqrtVal = sqrt_newton(cosX * cosX + (ellipseC * sinX) * (ellipseC * sinX));
+    if (sqrtVal < 1e-12)
+        sqrtVal = 1e-12; // SAFETY: div-by-zero
+    return cosX / sqrtVal;
+}
+
+static double ladderTapStep(double y[5], double input, double a, int mode, int stages)
+{
+    double c[5] = {0, 0, 0, 0, 0};
+    if (mode == 1)
+    {
+        c[stages] = 1.0;
+    }
+    else if (mode == 2)
+    {
+        static const double hp[4][5] = {
+            {1.0, -1.0, 0.0, 0.0, 0.0},
+            {1.0, -2.0, 1.0, 0.0, 0.0},
+            {1.0, -3.0, 3.0, -1.0, 0.0},
+            {1.0, -4.0, 6.0, -4.0, 1.0},
+        };
+        for (int i = 0; i <= stages; i++)
+            c[i] = hp[stages - 1][i];
+    }
+    double y0 = input;
+    y0 = soft_clip_rational(y0);
+    y[1] = y0 + a * (y0 - y[1]);
+    y[2] = y[1] + a * (y[1] - y[2]);
+    y[3] = y[2] + a * (y[2] - y[3]);
+    y[4] = y[3] + a * (y[3] - y[4]);
+    y[0] = y0;
+    return c[0] * y[0] + c[1] * y[1] + c[2] * y[2] + c[3] * y[3] + c[4] * y[4];
+}
+
+static inline double ladderCoefficient(double cutoffHz, double sampleRate)
+{
+    double rawWc = kTwoPi * cutoffHz / sampleRate;
+    double wc = clamp(
+        rawWc, 1e-9,
+        kPi *
+            0.98); // SAFETY: the one-pole coefficient angle stays inside 0..pi (Nyquist, stability)
+    double s = dsp_sin_0_pi(wc);
+    double c = dsp_cos_0_pi(wc);
+    double t = dsp_tan_neg_halfquarter(0.25 * (wc - kPi));
+    double denom = s - c * t;
+    if (denom > -1e-12 && denom < 1e-12)
+        denom = (denom >= 0.0) ? 1e-12 : -1e-12;
+    return t / denom;
+}
+
+struct ChaoticState
+{
+    bool active;
+    double feedbackSignal;
+    double filterY[5];
+    double dcY[5];
+};
+
+} // namespace chaotic_phase_locking_filter_detail
+class Chaotic
+{
+    chaotic_phase_locking_filter_detail::ChaoticState state{};
+
+  public:
+    void reset(unsigned seed = 0, unsigned lane = 0)
+    {
+        state = {};
+        setSeed(seed, lane);
+    }
+    void setSeed(unsigned seed, unsigned lane)
+    {
+        (void)seed;
+        (void)lane;
+    }
+    double sample(double input, double frequency, double resonance, double chaosAmount, int mode,
+                  double sampleRate)
+    {
+        using namespace chaotic_phase_locking_filter_detail;
+        auto &s = state;
+        double phaseBias = 0.;
+        const double safeRate = sampleRate < 1.0 ? 44100.0 : sampleRate;
+        const double freqNorm = frequency;
+        const double reso = resonance;
+        const double chaos = chaosAmount;
+        const double phase = (phaseBias == phaseBias) ? phaseBias : 0.0;
+
+        const double cutoffHz = clamp(
+            midi_to_hz(map01(freqNorm, -12.0, 135.0)), 0.0,
+            0.5 * safeRate); // SAFETY: Nyquist: the cutoff stays between 0 and half the sample rate
+        const double mod = evalExponentialGraph2(reso, 0.1, 20.0, -0.85);
+        const double shape = 1.0 - chaos;
+
+        s.feedbackSignal = mod * s.feedbackSignal + (-input);
+        const double oscValue = waveEllipse(s.feedbackSignal + phase, shape);
+
+        const double a = ladderCoefficient(cutoffHz, safeRate);
+        s.feedbackSignal = ladderTapStep(s.filterY, oscValue, a, 1, 2);
+
+        const double dcA = ladderCoefficient(5.0, safeRate);
+        const double dcOut = ladderTapStep(s.dcY, s.feedbackSignal, dcA, 2, 1);
+
+        return -dcOut;
+    }
+};
+} // namespace soundemote::fmd::dsp

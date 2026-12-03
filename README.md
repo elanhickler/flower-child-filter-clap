@@ -1,77 +1,59 @@
-# Sabrina Reverb
+# Filters of Mass Destruction
 
-Hosted: https://soundemote.com
-Download: https://github.com/elanhickler/sabrina-reverb/releases
+Soundemote's Flower Child filter family, revived as a CLAP-first stereo effect.
+CLAP is the native plugin; VST3, AUv2 (macOS), and standalone use clap-wrapper,
+following Sabrina Reverb's SideQuest/JUCE structure.
 
-<img width="292" height="645" alt="image" src="https://github.com/user-attachments/assets/a6efe0d9-c631-4e54-be25-2574e537f8a1" />
+## Filter bank
 
-CLAP-first (VST3/AUv2 via clap-wrapper) stereo reverb plugin.
+27 choices: Flower Child Clean/Dirty/Hard/Downsampled; Human BP6/LP6/LP12;
+Yellowjacket; SuperLove LP18/LP24/HP6/BP6; Chaotic Phase Locking;
+Sinusoid/Triangle/Sawtooth resonators; RS-MET LP6/12/18/24, HP6/12/18/24,
+BP6/12; and bypass.
 
-KVR thread: https://www.kvraudio.com/forum/viewtopic.php?p=9309297
+Frequency and Resonance use the legacy normalized 0..1 domains. Chaos changes
+meaning with the selected family. Drive precedes the filter; the soft clipper
+follows it. Clip Drive, Threshold and Knee reproduce the sandbox soft clipper.
+Soft Clip AA selects Bypass, Off, ADAA 1, or ADAA 2. Output follows dry/wet Mix.
+The plugin reports a constant one-sample latency and aligns the dry path.
+ADAA treats the output soft clipper, not every nonlinearity in the feedback filters.
+Seed deterministically initializes independent left/right noise streams.
 
-Built from [`baconpaul/sidequest-startingpoint`](https://github.com/baconpaul/sidequest-startingpoint).
+Independent cutoff and amplitude followers have Attack, Hold, Decay (seconds),
+and bipolar Depth. Detection links the stereo peak, avoiding cancellation from
+opposite-polarity channels. Attack/Decay are exponential time constants.
 
-## Readable DSP
+All controls support host automation and state recall. Use Menu
+for JSON preset copy/paste, load/save, and zoom. Six starting presets are in
+`resources/presets/`. Double-click a slider to reset;
+edit its value field for exact values. Filter choices accept their full names.
 
-Start here:
+## Build
 
-| Path | What it is |
-| --- | --- |
-| [`reference/walter-original-vst/`](reference/walter-original-vst/) | Walter's original Sabrina VST (`Sabrina.cpp`, `Sabrina.h`) |
-| [soemdsp `delay/`](https://github.com/soundemote/soemdsp/tree/main/include/soemdsp/delay) | Soundemote OOP port (`ModulatedDelay`, `Reverb`) |
-| [`reference/README.md`](reference/README.md) | How these relate to the shipping DSP |
-
-The plugin **does not compile** those reference files. The live kernel is
-[`dsp/sabrina_reverb.cpp`](dsp/sabrina_reverb.cpp).
-
-## Layout on disk
-
-No extra Soundemote repos to clone. `soemdsp` is a git submodule at
-`libs/soemdsp` (Parameter / plugin headers). Init with:
-
-```powershell
+```sh
 git submodule update --init --recursive
+cmake -S . -B build -DCOPY_AFTER_BUILD=OFF
+cmake --build build --config Release --target filters-of-mass-destruction-clap_all filters-of-mass-destruction-clap-tests fmd-clap-host
+ctest --test-dir build/tests -C Release --output-on-failure
 ```
 
-## Build (Windows)
+Windows: Visual Studio 2022 x64 and CMake 3.28+. macOS/Linux use the same
+cross-platform dependency structure; builds on those platforms require CI.
+Artifacts: `build/filters-of-mass-destruction-clap_assets/`.
 
-```powershell
-cmake -B build -G "Visual Studio 17 2022" -A x64
-cmake --build build --config Release
-```
+## Provenance and fidelity
 
-Artifacts land under `build/sabrina-reverb-clap_assets/`.
+Original source is preserved under `reference/flower-child/`. Portable DSP ports
+and the ADAA soft clipper were copied from `soemdsp-sandbox` and converted to
+caller-owned C++ state. No sandbox checkout is required to build or run this repo.
+The wrapper derives from Sabrina Reverb and SideQuest Starting Point; Sabrina's
+reverb DSP is not used.
 
-## Controls (sandbox `reverbEffect`)
+This is a revival, not a bit-exact compatibility claim. Human's bell feedback
+uses the portable port's documented Q=1, 1 kHz assumption. Flower Child Hard's
+ambiguous clipping curve and Downsampled sample-and-hold interpretation are
+explained in the DSP source. RS-MET uses the sandbox ladder implementation;
+its input/noise conditioning and the modern output clipper differ from the old
+framework wrapper. Legacy JUCE preset files are not imported.
 
-| Param | Label | Notes |
-| --- | --- | --- |
-| mix | Mix | Dry/wet on Mix outs |
-| diffusionSize | Size | Diffusion network size |
-| diffusionAmount | Diffusion | Early diffusion strength |
-| delaySize | Tape Memory | Main reverb delay length |
-| recycle | Rec | Feedback / tail |
-| lfoAmplitude | Mod Amp | Delay-mod depth |
-| lfoBaseSpeed | Mod Speed | Delay-mod base speed |
-| lfoVariation | Mod Vary | Randomized mod variation |
-| lfoStyle | Mod Style | **0 Parabol / 1 FBM** |
-| seed | Seed | Delay-line / mod pattern |
-| amplitude | Amplitude | Output scale |
-
-## Status
-
-Stereo effect plugin. DSP is `dsp/sabrina_reverb.cpp` (Parabol / FBM).
-UI is the sandbox-style module face (title, waterfall, full-width sliders),
-not the SideQuest knob grid. Synth `Voice` files are still in the tree and
-unused on the audio path.
-
-## License
-
-**DSP is MIT.** Copyright (c) Walter Hackett — original Sabrina reverb.
-Take the algorithm / native kernel / `reference/` DSP files under MIT.
-
-**UI is GPL / AGPL** because the editor links [JUCE](https://juce.com) (AGPLv3
-unless you have a JUCE commercial licence). That applies to the UI and to
-plugin binaries that contain JUCE. It does not re-license the DSP.
-
-Details: [`LICENSE.md`](LICENSE.md).
+See LICENSE.md and docs/REVIVAL_REPORT.md for attribution and validation status.

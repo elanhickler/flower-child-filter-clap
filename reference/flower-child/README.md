@@ -1,0 +1,1 @@
+Original Flower Child module and its envelope timing adapter, retained unchanged for provenance. These files are not compiled by the revived plugin. See ../../docs/ENVELOPE_TIMING_FIX.md and ../../README.md for intentional differences.

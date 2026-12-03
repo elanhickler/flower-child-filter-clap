@@ -1,9 +1,11 @@
-// Vendored subset of soemdsp-sandbox library/include for Sabrina Reverb.
-// Only the headers sabrina_reverb.cpp actually needs.
 #pragma once
-
 #include <soemdsp/constant/constant.h>
 #include <soemdsp/debug/debug.h>
 #include <soemdsp/math/scalar_helpers.h>
 #include <soemdsp/math/noise.h>
 #include <soemdsp/math/seed.h>
+#include <soemdsp/math/midi_hz.h>
+#include <soemdsp/math/exp_log.h>
+#include <soemdsp/math/analog_filter_trig.h>
+#include <soemdsp/nonlinearity/nonlinearity.h>
+#include <soemdsp/utility/graph.h>
