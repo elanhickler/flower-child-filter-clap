@@ -49,8 +49,8 @@ explicit in README/DSP sources. Legacy ADSR/MIDI modulation routing and old
 JUCE XML preset import are not part of this checkpoint.
 
 macOS/Linux and AU require CI on their platforms. Windows binaries are not
-code-signed. Public repository/release destination is awaiting Architect's
-choice between elanhickler, soundemote, or keeping the package local.
+code-signed. Publication destination approved by Architect: elanhickler/filters-of-mass-destruction-clap.
+The initial release includes tested Windows artifacts; other platforms depend on CI.
 
 ## Sources
 

@@ -1,6 +1,8 @@
 # Filters of Mass Destruction
 
 Soundemote's Flower Child filter family, revived as a CLAP-first stereo effect.
+
+[Downloads](https://github.com/elanhickler/filters-of-mass-destruction-clap/releases)
 CLAP is the native plugin; VST3, AUv2 (macOS), and standalone use clap-wrapper,
 following Sabrina Reverb's SideQuest/JUCE structure.
 
