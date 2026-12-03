@@ -8,6 +8,8 @@ Engine::Engine() { reset(); }
 Engine::~Engine() = default;
 void Engine::reset()
 {
+    scopeIndex = scopeDecimation = 0;
+    scopeBuffer.fill(0);
     for (unsigned ch = 0; ch < 2; ++ch)
         filters[ch].reset((unsigned)patch.fmd.seed.value, ch);
     lastSeed = (int)patch.fmd.seed.value;
@@ -99,6 +101,21 @@ void Engine::process(const clap_output_events_t *q, const float *const *input, u
             value = 0.;
         }
         output[ch][0] = (float)value;
+    }
+    if (isEditorAttached.load(std::memory_order_relaxed))
+    {
+        if (++scopeDecimation >= std::max(1u, (unsigned)(sampleRate / 7680.)))
+        {
+            scopeDecimation = 0;
+            scopeBuffer[scopeIndex++] = .5f * (output[0][0] + output[1][0]);
+            if (scopeIndex == scopeBuffer.size())
+            {
+                AudioToUIMsg message{AudioToUIMsg::SCOPE};
+                std::copy(scopeBuffer.begin(), scopeBuffer.end(), message.scope);
+                audioToUi.push(message);
+                scopeIndex = 0;
+            }
+        }
     }
 }
 void Engine::processUIQueue(const clap_output_events_t *outq)

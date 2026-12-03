@@ -115,6 +115,11 @@ void PluginEditor::idle()
         {
             setAndSendParamValue(aum->paramId, aum->value, false);
         }
+        else if (aum->action == Engine::AudioToUIMsg::SCOPE)
+        {
+            if (mainPanel)
+                mainPanel->pushScope(aum->scope);
+        }
         else if (aum->action == Engine::AudioToUIMsg::SET_PATCH_NAME)
         {
             memset(patchCopy.name, 0, sizeof(patchCopy.name));
@@ -616,6 +621,58 @@ void PluginEditor::openStandaloneAudioSettings()
 #endif
 }
 
+struct PopupParamSlider : juce::PopupMenu::CustomComponent
+{
+    juce::Slider slider;
+    juce::Label label;
+    juce::Component::SafePointer<PluginEditor> editor;
+    uint32_t id;
+    PopupParamSlider(PluginEditor &e, uint32_t pid) : CustomComponent(false), editor(&e), id(pid)
+    {
+        auto *p = e.patchCopy.paramMap.at(id);
+        label.setText(p->meta.name, juce::dontSendNotification);
+        addAndMakeVisible(label);
+        addAndMakeVisible(slider);
+        slider.setSliderStyle(juce::Slider::LinearHorizontal);
+        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 100, 24);
+        slider.setRange(p->meta.minVal, p->meta.maxVal, p->meta.type == md_t::INT ? 1. : 0.);
+        slider.setValue(p->value, juce::dontSendNotification);
+        slider.setDoubleClickReturnValue(true, p->meta.defaultVal);
+        slider.onDragStart = [this]
+        {
+            if (editor)
+            {
+                editor->mainToAudio.push({Engine::MainToAudioMsg::BEGIN_EDIT, id});
+                editor->requestParamsFlush();
+            }
+        };
+        slider.onDragEnd = [this]
+        {
+            if (editor)
+            {
+                editor->mainToAudio.push({Engine::MainToAudioMsg::END_EDIT, id});
+                editor->requestParamsFlush();
+            }
+        };
+        slider.onValueChange = [this]
+        {
+            if (editor)
+                editor->setAndSendParamValue(id, (float)slider.getValue(), true,
+                                             !slider.isMouseButtonDown());
+        };
+    }
+    void getIdealSize(int &w, int &h) override
+    {
+        w = 300;
+        h = 62;
+    }
+    void resized() override
+    {
+        label.setBounds(8, 2, getWidth() - 16, 22);
+        slider.setBounds(8, 25, getWidth() - 16, 29);
+    }
+};
+
 void PluginEditor::showUiSizeMenu()
 {
     auto safe = juce::Component::SafePointer(this);
@@ -630,6 +687,26 @@ void PluginEditor::showUiSizeMenu()
                      });
         menu.addSeparator();
     }
+    juce::PopupMenu clipMenu;
+    auto *aa = patchCopy.paramMap.at(511);
+    for (int mode = 0; mode <= 3; ++mode)
+    {
+        auto text = aa->meta.valueToString((float)mode);
+        clipMenu.addItem(text ? *text : "", true, (int)aa->value == mode,
+                         [safe, mode]
+                         {
+                             if (safe)
+                                 safe->setAndSendParamValue(511, (float)mode, true, true);
+                         });
+    }
+    clipMenu.addSeparator();
+    for (uint32_t id : {508u, 509u, 510u})
+        clipMenu.addCustomItem(-(int)id, std::make_unique<PopupParamSlider>(*this, id));
+    menu.addSubMenu("Soft clipper", clipMenu);
+    juce::PopupMenu seedMenu;
+    seedMenu.addCustomItem(-507, std::make_unique<PopupParamSlider>(*this, 507));
+    menu.addSubMenu("Noise seed", seedMenu);
+    menu.addSeparator();
     menu.addSectionHeader("Preset");
     menu.addItem("Copy preset",
                  [safe]()

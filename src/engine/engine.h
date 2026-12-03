@@ -53,8 +53,7 @@ struct Engine
                  uint32_t inputChannelCount, uint32_t inputFrameCount);
     void processUIQueue(const clap_output_events_t *);
 
-    // SilenceDetector: ~1s of input+tail below Planck. Delay network stops.
-    // LFOs keep running only while the editor is open.
+    // Feedback filters can continue self-oscillating without input.
     bool isIdle() const;
 
     void handleParamValue(Param *p, uint32_t pid, float value);
@@ -69,12 +68,12 @@ struct Engine
             SET_PATCH_DIRTY_STATE,
             DO_PARAM_RESCAN,
             SEND_SAMPLE_RATE,
-            DELAY_MOD
+            SCOPE
         } action;
         uint32_t paramId{0};
         float value{0}, value2{0};
         const char *patchNamePointer{0};
-        float delayTimes[14]{};
+        float scope[128]{};
     };
     struct MainToAudioMsg
     {
@@ -98,7 +97,7 @@ struct Engine
         float value{0};
         const char *uiManagedPointer{nullptr};
     };
-    using audioToUIQueue_t = sst::cpputils::SimpleRingBuffer<AudioToUIMsg, 1024 * 16>;
+    using audioToUIQueue_t = sst::cpputils::SimpleRingBuffer<AudioToUIMsg, 1024>;
     using mainToAudioQueue_T = sst::cpputils::SimpleRingBuffer<MainToAudioMsg, 1024 * 64>;
     audioToUIQueue_t audioToUi;
     mainToAudioQueue_T mainToAudio;
@@ -142,7 +141,8 @@ struct Engine
 
     sst::cpputils::active_set_overlay<Param> paramLagSet;
 
-    int32_t lastScopeUpdate{0};
+    std::array<float, 128> scopeBuffer{};
+    unsigned scopeIndex = 0, scopeDecimation = 0;
 
     const clap_host_t *clapHost{nullptr};
 };

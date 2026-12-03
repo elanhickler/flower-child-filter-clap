@@ -15,10 +15,10 @@ void MainPanel::resized()
         face->setBounds(getLocalBounds());
 }
 
-void MainPanel::pushDelayTimes(const float times[14])
+void MainPanel::pushScope(const float times[128])
 {
     if (face)
-        face->pushDelayTimes(times);
+        face->pushScope(times);
 }
 
 } // namespace soundemote::fmd::ui

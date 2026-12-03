@@ -43,6 +43,9 @@ cmrc_add_resource_library(${PROJECT_NAME}-patches NAMESPACE fmd_patches ${PATCHE
 
 set(JUCE_PATH "${CMAKE_SOURCE_DIR}/libs/JUCE")
 add_subdirectory(libs)
+file(GLOB LEGACY_ART CONFIGURE_DEPENDS "resources/legacy/*")
+file(GLOB JSON_PRESETS CONFIGURE_DEPENDS "resources/presets/*.json")
+cmrc_add_resource_library(fmd-artwork NAMESPACE fmd_artwork ${LEGACY_ART} ${JSON_PRESETS})
 
 # Standalone vendored filter DSP
 include(cmake/soemdsp.cmake)
@@ -104,6 +107,7 @@ target_link_libraries(${PROJECT_NAME}-impl PRIVATE
         sst-plugininfra::patchbase
         sst-plugininfra::version_information
         sst::clap_juce_shim sst::clap_juce_shim_headers
+        fmd-artwork
         soemdsp::fmd
         ${PROJECT_NAME}-patches
 )

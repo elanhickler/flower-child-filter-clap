@@ -10,7 +10,8 @@ Date: 2026-12-03 (America/Phoenix). Version: 0.1.0.
   bypass, and Chaotic Phase Locking.
 - Product-local, caller-owned stereo state; deterministic independent seeds.
 - 20 automatable, serialized parameters; six JSON starting presets;
-  filter/AA menus, numeric editing and zoom.
+  original artwork/rotary layout, a live scope, numeric editing and zoom.
+  ADAA/clipper settings and seed are in the burger menu.
 - Sandbox soft clipper with selectable Bypass / Off / ADAA 1 / ADAA 2.
   One-sample reported latency, aligned dry path. ADAA is for the output
   clipper and does not antialias all feedback nonlinearities.
@@ -35,9 +36,12 @@ Date: 2026-12-03 (America/Phoenix). Version: 0.1.0.
 - CLAP binary: descriptor identity, all 20 parameter ranges/defaults,
   latency, uneven host buffers, active-envelope buffer invariance, reset,
   and non-default filter state recall.
-- Standalone editor visually inspected; all controls, filter/AA menus and
-  preset/zoom menu observed. No DAW listening session or spectral alias
-  benchmark is claimed.
+- Initial standalone shell inspected interactively. After Architect requested
+  the original interface, its 30 embedded resources were recovered and its
+  rotary/follower layout restored at 640 x 384. A 2x offscreen JUCE render
+  verified the artwork, fonts, controls, branding and scope layout. Computer
+  Use inspection was stopped by physical Escape and was not resumed.
+  No DAW listening session or spectral alias benchmark is claimed.
 - git diff --check passes.
 
 ## Remaining release limits
@@ -48,7 +52,10 @@ sample-and-hold interpretation and the RS-MET conditioning differences are
 explicit in README/DSP sources. Legacy ADSR/MIDI modulation routing and old
 JUCE XML preset import are not part of this checkpoint.
 
-macOS/Linux and AU require CI on their platforms. Windows binaries are not
+The initial template run passed Windows, macOS and Docker Linux builds;
+the rolling Ubuntu runner hit a libjack/C++ ABI mismatch. The native Linux
+runner is now pinned to Ubuntu 24.04 for revalidation. Updated interface
+builds and AU require the new CI run on their platforms. Windows binaries are not
 code-signed. Publication destination approved by Architect: elanhickler/filters-of-mass-destruction-clap.
 The initial release includes tested Windows artifacts; other platforms depend on CI.
 

@@ -34,7 +34,7 @@ jobs:
             name: macos
             cmake_args: -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -GNinja
 
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             name: linux-x64
             cmake_args: -GNinja
 
@@ -81,6 +81,7 @@ jobs:
 
           cp LICENSE.md build/${TARGET_NAME}_assets
           cp resources/ReadmeZip.txt build/${TARGET_NAME}_assets
+          cp -r docs build/${TARGET_NAME}_assets/Docs
           cp -r resources/presets build/${TARGET_NAME}_assets/Presets
           pushd build/${TARGET_NAME}_assets
           ls -al
@@ -93,6 +94,7 @@ jobs:
           mkdir -p build/inst
           cp LICENSE.md build/${TARGET_NAME}_assets
           cp resources/ReadmeZip.txt build/${TARGET_NAME}_assets
+          cp -r docs build/${TARGET_NAME}_assets/Docs
           cp -r resources/presets build/${TARGET_NAME}_assets/Presets
           pushd build/${TARGET_NAME}_assets
           zip -r ../inst/Filters-of-Mass-Destruction-macos.zip .
@@ -132,6 +134,7 @@ jobs:
           mkdir -p build/inst
           cp LICENSE.md build/${TARGET_NAME}_assets
           cp resources/ReadmeZip.txt build/${TARGET_NAME}_assets
+          cp -r docs build/${TARGET_NAME}_assets/Docs
           cp -r resources/presets build/${TARGET_NAME}_assets/Presets
           pushd build/${TARGET_NAME}_assets
           ls -al

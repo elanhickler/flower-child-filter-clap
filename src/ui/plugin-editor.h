@@ -102,7 +102,7 @@ struct PluginEditor : jcmp::WindowPanel
     std::function<void(float)> onZoomChanged{nullptr};
     bool toggleDebug();
 
-    static constexpr uint32_t edWidth{1000}, edHeight{700};
+    static constexpr uint32_t edWidth{640}, edHeight{384};
 
     void visibilityChanged() override;
     void parentHierarchyChanged() override;

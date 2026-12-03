@@ -25,10 +25,15 @@ Independent cutoff and amplitude followers have Attack, Hold, Decay (seconds),
 and bipolar Depth. Detection links the stereo peak, avoiding cancellation from
 opposite-polarity channels. Attack/Decay are exponential time constants.
 
-All controls support host automation and state recall. Use Menu
+The original 640 x 384 Flower Child panel, artwork, rotary controls, fonts,
+central scope and editable parameter readout have been restored. New soft-clip
+settings, ADAA modes and noise seed live in the burger menu.
+
+All controls support host automation and state recall. Use the burger menu
 for JSON preset copy/paste, load/save, and zoom. Six starting presets are in
-`resources/presets/`. Double-click a slider to reset;
-edit its value field for exact values. Filter choices accept their full names.
+`resources/presets/`. Double-click a knob to reset;
+double-click the central value for exact entry. Filter choices use the original
+selector position.
 
 ## Build
 

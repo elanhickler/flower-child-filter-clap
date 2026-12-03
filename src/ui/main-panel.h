@@ -15,7 +15,7 @@ struct MainPanel : juce::Component
 {
     MainPanel(PluginEditor &editor);
     void resized() override;
-    void pushDelayTimes(const float times[14]);
+    void pushScope(const float times[128]);
 
     std::unique_ptr<FmdFace> face;
     PluginEditor &editor;
