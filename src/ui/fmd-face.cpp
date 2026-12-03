@@ -40,6 +40,7 @@ FmdFace::FmdFace(PluginEditor &e) : editor(e)
                                                    FmdArtwork::ShareTechMonoRegular_ttfSize);
     roboto = juce::Typeface::createSystemTypefaceFor(FmdArtwork::RobotoRegular_ttf,
                                                      FmdArtwork::RobotoRegular_ttfSize);
+    addAndMakeVisible(waveform);
     addAndMakeVisible(titleBar);
     addAndMakeVisible(parameterName);
     addAndMakeVisible(parameterValue);
@@ -207,6 +208,7 @@ juce::Rectangle<int> FmdFace::scaled(float x, float y, float w, float h) const
 void FmdFace::resized()
 {
     float s = (float)getWidth() / 640.f;
+    waveform.setBounds(scaled(238, 113, 164, 122));
     titleBar.setVisible(false);
     titleBar.setFont(juce::Font(teko).withHeight(19 * s));
     presets.setBounds(scaled(3, 2, 609, 22));
@@ -315,6 +317,7 @@ void FmdFace::resized()
 void FmdFace::pushScope(const float *data)
 {
     std::copy(data, data + scope.size(), scope.begin());
+    waveform.pushSamples(data);
     repaint(scaled(238, 113, 164, 122));
 }
 void FmdFace::paint(juce::Graphics &g)
@@ -345,23 +348,6 @@ void FmdFace::paint(juce::Graphics &g)
     g.setFont(juce::Font(teko).withHeight(14));
     g.drawText("CUTOFF ENVELOPE", 5, 63, 135, 18, juce::Justification::centred);
     g.drawText("AMPLITUDE ENVELOPE", 500, 63, 135, 18, juce::Justification::centred);
-    g.setColour(juce::Colour(0xff09080e));
-    g.fillRoundedRectangle(238, 113, 164, 122, 3);
-    g.setColour(juce::Colour(0xff302a43));
-    for (int i = 1; i < 4; ++i)
-        g.drawHorizontalLine(113 + i * 30, 238, 402);
-    juce::Path trace;
-    for (size_t i = 0; i < scope.size(); ++i)
-    {
-        float x = 240.f + (float)i * 160.f / (float)(scope.size() - 1);
-        float y = 174.f - std::clamp(scope[i], -1.f, 1.f) * 55.f;
-        if (!i)
-            trace.startNewSubPath(x, y);
-        else
-            trace.lineTo(x, y);
-    }
-    g.setColour(juce::Colour(0xffbcb5f2));
-    g.strokePath(trace, juce::PathStrokeType(1.2f));
     g.setColour(juce::Colour(0xffd2c9dd));
     g.setFont(juce::Font(roboto).withHeight(9));
     g.drawFittedText(selectedHelp, 418, 325, 205, 48, juce::Justification::topLeft, 4);

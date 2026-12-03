@@ -57,6 +57,7 @@ add_library(${PROJECT_NAME}-impl STATIC
         src/ui/plugin-editor.cpp
         src/ui/main-panel.cpp
         src/ui/fmd-face.cpp
+        src/ui/waveform-scope.cpp
 
         src/presets/preset-manager.cpp
 
@@ -107,6 +108,7 @@ target_link_libraries(${PROJECT_NAME}-impl PRIVATE
         sst-plugininfra::patchbase
         sst-plugininfra::version_information
         sst::clap_juce_shim sst::clap_juce_shim_headers
+        juce::juce_opengl
         fmd-artwork
         soemdsp::fmd
         ${PROJECT_NAME}-patches

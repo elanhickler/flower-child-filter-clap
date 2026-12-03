@@ -14,3 +14,13 @@ target_link_libraries(fmd-editor-preview PRIVATE ${PROJECT_NAME}-impl)
 target_include_directories(fmd-editor-preview PRIVATE $<TARGET_PROPERTY:${PROJECT_NAME}-impl,INCLUDE_DIRECTORIES>)
 target_compile_definitions(fmd-editor-preview PRIVATE $<TARGET_PROPERTY:${PROJECT_NAME}-impl,COMPILE_DEFINITIONS>)
 target_compile_features(fmd-editor-preview PRIVATE cxx_std_20)
+
+add_executable(fmd-woscope-proof EXCLUDE_FROM_ALL render_woscope.cpp)
+target_link_libraries(fmd-woscope-proof PRIVATE ${PROJECT_NAME}-impl)
+target_include_directories(fmd-woscope-proof PRIVATE $<TARGET_PROPERTY:${PROJECT_NAME}-impl,INCLUDE_DIRECTORIES>)
+target_compile_definitions(fmd-woscope-proof PRIVATE $<TARGET_PROPERTY:${PROJECT_NAME}-impl,COMPILE_DEFINITIONS>)
+target_compile_features(fmd-woscope-proof PRIVATE cxx_std_20)
+
+if(WIN32)
+ set_target_properties(fmd-woscope-proof PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()

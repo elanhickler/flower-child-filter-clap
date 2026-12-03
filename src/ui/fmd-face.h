@@ -1,5 +1,6 @@
 #pragma once
 #include "plugin-editor.h"
+#include "waveform-scope.h"
 #include <array>
 namespace soundemote::fmd::ui
 {
@@ -26,6 +27,7 @@ struct LegacyKnob : juce::Slider
 struct FmdFace : juce::Component
 {
     PluginEditor &editor;
+    WaveformScope waveform;
     juce::Label titleBar, parameterName, parameterValue;
     juce::TextButton menuButton{"Menu"};
     juce::ComboBox algorithm, aa, presets;

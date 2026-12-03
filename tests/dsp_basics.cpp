@@ -100,3 +100,24 @@ TEST_CASE("Follower rate changes during hold preserve remaining seconds")
     env.reset();
     REQUIRE(env.sample(0, .1, .1, .1, 44100) == 0.);
 }
+
+#include "../src/ui/waveform-beam.h"
+TEST_CASE("Waveform beam uses time on X and finite amplitude on Y")
+{
+    std::vector<soundemote::fmd::ui::BeamVertex> vertices;
+    const float values[]{0, 1, -1, NAN, INFINITY};
+    soundemote::fmd::ui::buildWaveformBeam(values, 164, 122, vertices);
+    REQUIRE(vertices.size() == 24);
+    REQUIRE(vertices.front().x0 == 0);
+    REQUIRE(vertices.back().x1 == 164);
+    for (auto v : vertices)
+    {
+        REQUIRE(v.x1 >= v.x0);
+        REQUIRE(std::isfinite(v.y0));
+        REQUIRE(std::isfinite(v.y1));
+        REQUIRE(v.y0 >= 0);
+        REQUIRE(v.y0 <= 122);
+    }
+    soundemote::fmd::ui::buildWaveformBeam({}, 164, 122, vertices);
+    REQUIRE(vertices.empty());
+}
